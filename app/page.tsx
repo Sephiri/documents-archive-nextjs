@@ -1,65 +1,209 @@
-import Image from "next/image";
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 
 export default function Home() {
+  const [mode, setMode] = useState('login');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginPasswordTouched, setLoginPasswordTouched] = useState(false);
+
+  const [registerEmail, setRegisterEmail] = useState('');
+  const [registerEmailTouched, setRegisterEmailTouched] = useState(false);
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [registerPasswordTouched, setRegisterPasswordTouched] = useState(false);
+  const [registerPasswordConfirm, setRegisterPasswordConfirm] = useState('');
+  const [registerPasswordConfirmTouched, setRegisterPasswordConfirmTouched] = useState(false);
+
+  const isLoginPasswordValid = loginPassword.length > 0;
+  const showLoginPasswordError = loginPasswordTouched && !isLoginPasswordValid;
+
+  const isRegisterEmailValid = /\S+@\S+\.\S+/.test(registerEmail);
+  const isRegisterPasswordValid = /^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/.test(registerPassword);
+  const isRegisterPasswordConfirmValid =
+    registerPasswordConfirm.length > 0 && registerPasswordConfirm === registerPassword;
+
+  const showRegisterEmailError =
+    registerEmailTouched && registerEmail.length > 0 && !isRegisterEmailValid;
+  const showRegisterPasswordError =
+    registerPasswordTouched && registerPassword.length > 0 && !isRegisterPasswordValid;
+  const showRegisterPasswordConfirmError =
+    registerPasswordConfirmTouched &&
+    registerPasswordConfirm.length > 0 &&
+    !isRegisterPasswordConfirmValid;
+
+  const router = useRouter();
+
+  function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setLoginPasswordTouched(true);
+
+    if (!isLoginPasswordValid) {
+      return;
+    }
+
+    router.push('/archive');
+  }
+
+  function handleRegister(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setRegisterEmailTouched(true);
+    setRegisterPasswordTouched(true);
+    setRegisterPasswordConfirmTouched(true);
+
+    if (!isRegisterEmailValid || !isRegisterPasswordValid || !isRegisterPasswordConfirmValid) {
+      return;
+    }
+
+    router.push('/intern');
+  }
+
+  function developmentMode() {
+    router.push('/intern');
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="flex h-screen flex-col items-center justify-center gap-8">
+      <h1 className="text-4xl font-semibold text-[var(--darkBlue)]">ADV Laetitia Intern</h1>
+
+      <Card className="w-full max-w-sm">
+        <CardHeader className="opt-wrap flex w-full max-w-md gap-3">
+          <Button
+            type="button"
+            variant={mode === 'login' ? 'default' : 'outline'}
+            size="lg"
+            onClick={() => setMode('login')}
+            aria-pressed={mode === 'login'}
+            className={mode === 'login' ? 'flex-1 ring-2 ring-primary/30' : 'flex-1'}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Login
+          </Button>
+          <Button
+            type="button"
+            variant={mode === 'register' ? 'default' : 'outline'}
+            size="lg"
+            onClick={() => setMode('register')}
+            aria-pressed={mode === 'register'}
+            className={mode === 'register' ? 'flex-1 ring-2 ring-primary/30' : 'flex-1'}
           >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            Registrieren
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {mode === 'login' ? (
+            <form onSubmit={handleLogin} className="flex flex-col gap-4">
+              <Field>
+                <FieldLabel htmlFor="login-email">Email</FieldLabel>
+                <FieldContent>
+                  <Input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    value={loginEmail}
+                    onChange={(event) => setLoginEmail(event.target.value)}
+                  />
+                </FieldContent>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="login-password">Password</FieldLabel>
+                <FieldContent>
+                  <Input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    value={loginPassword}
+                    onChange={(event) => setLoginPassword(event.target.value)}
+                    onBlur={() => setLoginPasswordTouched(true)}
+                  />
+                </FieldContent>
+                {showLoginPasswordError && (
+                  <FieldError>Bitte gib ein Passwort ein.</FieldError>
+                )}
+              </Field>
+
+              <a
+                href="#"
+                className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+              >
+                Passwort vergessen?
+              </a>
+              <Button type="submit">Login</Button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegister} className="flex flex-col gap-4">
+              <Field>
+                <FieldLabel htmlFor="register-email">E-Mail</FieldLabel>
+                <FieldContent>
+                  <Input
+                    type="email"
+                    id="register-email"
+                    name="email"
+                    value={registerEmail}
+                    onChange={(event) => setRegisterEmail(event.target.value)}
+                    onBlur={() => setRegisterEmailTouched(true)}
+                  />
+                </FieldContent>
+                {showRegisterEmailError && <FieldError>Ungültige E-Mail-Adresse.</FieldError>}
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="register-password">Passwort</FieldLabel>
+                <FieldContent>
+                  <Input
+                    type="password"
+                    id="register-password"
+                    name="password"
+                    value={registerPassword}
+                    onChange={(event) => setRegisterPassword(event.target.value)}
+                    onBlur={() => setRegisterPasswordTouched(true)}
+                  />
+                </FieldContent>
+                {showRegisterPasswordError && (
+                  <FieldError>
+                    Passwort muss mindestens 8 Zeichen, einen Großbuchstaben und ein Sonderzeichen enthalten.
+                  </FieldError>
+                )}
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="register-password-confirm">Passwort wiederholen</FieldLabel>
+                <FieldContent>
+                  <Input
+                    type="password"
+                    id="register-password-confirm"
+                    name="password_confirm"
+                    value={registerPasswordConfirm}
+                    onChange={(event) => setRegisterPasswordConfirm(event.target.value)}
+                    onBlur={() => setRegisterPasswordConfirmTouched(true)}
+                  />
+                </FieldContent>
+                {showRegisterPasswordConfirmError && (
+                  <FieldError>Passwörter stimmen nicht überein.</FieldError>
+                )}
+              </Field>
+              <Button type="submit">Registrieren</Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+      <Button variant="destructive" onClick={developmentMode}>Dev</Button>
+    </main>
   );
 }
