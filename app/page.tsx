@@ -15,6 +15,8 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field"
+import { Separator } from '@/components/ui/separator';
+import { SearchForm } from '@/components/search-form';
 
 export default function Home() {
   const [mode, setMode] = useState('login');
@@ -105,6 +107,7 @@ export default function Home() {
             Registrieren
           </Button>
         </CardHeader>
+        <Separator />
         <CardContent>
           {mode === 'login' ? (
             <form onSubmit={handleLogin} className="flex flex-col gap-4">
@@ -204,6 +207,7 @@ export default function Home() {
         </CardContent>
       </Card>
       <Button variant="destructive" onClick={developmentMode}>Dev</Button>
+      <SearchForm className="w-full max-w-sm" />
     </main>
   );
 }
