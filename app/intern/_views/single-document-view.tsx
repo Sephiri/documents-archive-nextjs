@@ -7,14 +7,22 @@ import { RiSearchLine, RiDownloadLine } from "@remixicon/react"
 
 const PDF_PATH = "/dummy.pdf"
 
+function sanitizeFilename(name: string): string {
+  return name.replace(/[^a-zA-Z0-9_\-. ]/g, "_")
+}
+
 export function SingleDocumentView({params}:{
   params: {document: string}
 }) {
   const [searchQuery, setSearchQuery] = useState("")
 
+  // The #search= hash is supported by Chromium-based browsers and some PDF viewers.
+  // In other browsers the PDF is still displayed; the search term is simply ignored.
   const pdfSrc = searchQuery
     ? `${PDF_PATH}#search=${encodeURIComponent(searchQuery)}`
     : PDF_PATH
+
+  const downloadName = `${sanitizeFilename(params.document)}.pdf`
 
   return (
     <div className="flex flex-col gap-4 h-full">
@@ -29,7 +37,7 @@ export function SingleDocumentView({params}:{
           />
         </div>
         <Button variant="outline" asChild>
-          <a href={PDF_PATH} download={`${params.document}.pdf`}>
+          <a href={PDF_PATH} download={downloadName}>
             <RiDownloadLine />
             Herunterladen
           </a>
@@ -40,6 +48,7 @@ export function SingleDocumentView({params}:{
         src={pdfSrc}
         className="w-full flex-1 min-h-[70vh] rounded-lg border"
         title={params.document}
+        sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
       />
     </div>
   )
