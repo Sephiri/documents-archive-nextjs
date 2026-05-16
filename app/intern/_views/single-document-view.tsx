@@ -1,55 +1,60 @@
 "use client"
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { RiSearchLine, RiDownloadLine } from "@remixicon/react"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { RiFilePdf2Line } from "@remixicon/react"
 
 const PDF_PATH = "/dummy.pdf"
+let document_name = "dummy Name.pdf"
+let access_right = "Alle Mitglieder"
+let size = "1.2 MB" 
+let version_name = "Fassung 1.0" //oder "Letzte Änderung", Protokolldatum etc., abhängig von Dateityp anderer Name
+let version_date = "16.05.2026" 
+let upload_date = "16.05.2026" 
 
-function sanitizeFilename(name: string): string {
-  return name.replace(/[^a-zA-Z0-9_\-. ]/g, "_")
-}
-
-export function SingleDocumentView({params}:{
-  params: {document: string}
+export function SingleDocumentView({ params }: {
+  params: { document: string }
 }) {
-  const [searchQuery, setSearchQuery] = useState("")
-
-  // The #search= hash is supported by Chromium-based browsers and some PDF viewers.
-  // In other browsers the PDF is still displayed; the search term is simply ignored.
-  const pdfSrc = searchQuery
-    ? `${PDF_PATH}#search=${encodeURIComponent(searchQuery)}`
-    : PDF_PATH
-
-  const downloadName = `${sanitizeFilename(params.document)}.pdf`
-
   return (
-    <div className="flex flex-col gap-4 h-full">
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <RiSearchLine className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
-          <Input
-            placeholder="Im Dokument suchen…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8"
-          />
-        </div>
-        <Button variant="outline" asChild>
-          <a href={PDF_PATH} download={downloadName}>
-            <RiDownloadLine />
-            Herunterladen
-          </a>
-        </Button>
-      </div>
-      <iframe
-        key={pdfSrc}
-        src={pdfSrc}
-        className="w-full flex-1 min-h-[70vh] rounded-lg border"
-        title={params.document}
-        sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
-      />
+    <div className="flex h-full flex-col gap-4">
+      <Card className="flex flex-1 flex-col gap-0">
+        <CardHeader className="gap-4">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-muted-foreground">
+              <RiFilePdf2Line />
+            </div>
+            <div className="min-w-0 flex-1">
+              <CardTitle className="truncate mb-0.5">{document_name}</CardTitle>
+              <div className="text-sm text-muted-foreground flex flex-wrap items-center gap-x-2">
+                <span>Zugriffsstatus: {access_right}</span>
+                <span className="mx-1 font-bold">·</span>
+                <span>{version_name}: {version_date}</span>
+                <span className="mx-1 font-bold">·</span>
+                <span>Hochgeladen: {upload_date}</span>
+                <span className="mx-1 font-bold">·</span>
+                <span>Größe: {size}</span>
+              </div>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="flex flex-1 flex-col gap-6 pb-0">
+          <Separator />
+
+          <div className="flex flex-1 overflow-hidden rounded-xl border bg-background">
+            <iframe
+              src={PDF_PATH}
+              className="w-full h-full min-h-0 flex-1"
+              title={params.document}
+            />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

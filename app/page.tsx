@@ -16,7 +16,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Separator } from '@/components/ui/separator';
-import { SearchForm } from '@/components/search-form';
 
 export default function Home() {
   const [mode, setMode] = useState('login');
@@ -207,7 +206,6 @@ export default function Home() {
         </CardContent>
       </Card>
       <Button variant="destructive" onClick={developmentMode}>Dev</Button>
-      <SearchForm className="w-full max-w-sm" />
     </main>
   );
 }
