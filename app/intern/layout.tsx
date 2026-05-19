@@ -6,6 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Separator } from '@/components/ui/separator';
 import { SearchForm } from "@/components/search-form"
+import { RiArrowRightSLine } from "@remixicon/react"
 import {
   Sidebar,
   SidebarContent,
@@ -148,7 +149,7 @@ export default function InternLayout({ children }: { children: React.ReactNode }
             </div>
           </Link>
 
-          <SearchForm />
+          <SearchForm placeholder="Durchsuchen..." />
         </SidebarHeader>
 
         <Separator />
@@ -179,21 +180,7 @@ export default function InternLayout({ children }: { children: React.ReactNode }
                             <Link href={subItem.url}>
                               <span className="inline-flex items-center gap-0.5">
                                 {pathname === subItem.url && (
-                                  <svg
-                                    aria-hidden
-                                    viewBox="0 0 16 16"
-                                    className="inline-block h-3 w-3 !text-muted-foreground"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                  >
-                                    <path
-                                      d="M6 4L10 8L6 12"
-                                      stroke="currentColor"
-                                      strokeWidth="1.75"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                    />
-                                  </svg>
+                                  <RiArrowRightSLine className="h-3 w-3 text-muted-foreground" />
                                 )}
                                 <span>{subItem.title}</span>
                               </span>
