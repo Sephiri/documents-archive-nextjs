@@ -163,7 +163,7 @@ export default function InternLayout({ children }: { children: React.ReactNode }
                 return (
                   <SidebarMenuItem key={item.title}>
                     <div
-                      className={`text-sm font-medium px-3 py-2 select-none text-muted-foreground ${
+                      className={`text-sm font-medium px-3 py-2 select-none text-muted-foreground rounded-md ${
                         isGroupActive ? 'bg-muted' : ''
                       }`}
                     >

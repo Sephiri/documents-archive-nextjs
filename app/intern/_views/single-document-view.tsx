@@ -1,6 +1,6 @@
 "use client"
 
-import type { ProtocolEntry } from "@/lib/protocols"
+import { useEffect, useState } from "react"
 
 import {
   Card,
@@ -11,27 +11,94 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { RiFilePdf2Line } from "@remixicon/react"
 
-const PDF_PATH = "/dummy.pdf"
-const DEFAULT_DOCUMENT_NAME = "dummy Name.pdf"
+import { type DetailedDocument } from "@/types/documents"
+import { getDocumentListTitle, formatDate } from "@/lib/format/document-labels"
+import { formatFileSize } from "@/lib/format/file-format"
+
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
-const DEFAULT_SIZE = "1.2 MB"
-const DEFAULT_VERSION_NAME = "Fassung 1.0"
-const DEFAULT_VERSION_DATE = "16.05.2026"
-const DEFAULT_UPLOAD_DATE = "16.05.2026"
 
-function formatDate(dateString: string): string {
-  return new Intl.DateTimeFormat("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(dateString))
-}
+export function SingleDocumentView({ documentId }: { documentId: number | null }) {
+  
+  if (!documentId) {
+    return (
+      <div className="flex min-h-0 h-full flex-col gap-4">
+        <Card className="flex min-h-0 flex-1 flex-col gap-0">
+          <CardHeader>
+            <CardTitle>Kein Dokument ausgewählt</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Wähle links ein Dokument aus, um Details zu sehen.
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
-export function SingleDocumentView({ document }: { document: ProtocolEntry | null }) {
-  const documentName = document?.name ?? DEFAULT_DOCUMENT_NAME
-  const versionName = document ? "Protokolldatum" : DEFAULT_VERSION_NAME
-  const versionDate = document ? formatDate(document.date) : DEFAULT_VERSION_DATE
-  const uploadDate = document ? formatDate(document.date) : DEFAULT_UPLOAD_DATE
+  const [detailedDocument, setDetailedDocument] = useState<DetailedDocument | null>(null)
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false)
+
+  useEffect(() => {
+    async function loadDocumentDetail() {
+      if (!documentId) {
+        setDetailedDocument(null)
+        return
+      }
+
+      try {
+        setIsLoadingDetail(true)
+
+        const response = await fetch(`/api/documents/${documentId}`)
+
+        if (!response.ok) {
+          setDetailedDocument(null)
+          return
+        }
+
+        const data = await response.json()
+
+        if (!data?.ok) {
+          setDetailedDocument(null)
+          return
+        }
+
+        setDetailedDocument({
+          ...data.document,
+          version_date: new Date(data.document.version_date),
+        })
+      } finally {
+        setIsLoadingDetail(false)
+      }
+    }
+
+    loadDocumentDetail()
+  }, [documentId])
+
+  if (!detailedDocument) {
+    return (
+      <div className="flex min-h-0 h-full flex-col gap-4">
+        <Card className="flex min-h-0 flex-1 flex-col gap-0">
+          <CardHeader>
+            <CardTitle>{isLoadingDetail ? "Lade Dokument..." : "Dokument nicht gefunden"}</CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+    )
+  }
+
+
+  const fileSize = detailedDocument
+    ? formatFileSize(detailedDocument.file_size_bytes)
+    : isLoadingDetail
+      ? "Lädt..."
+      : "Unbekannt"
+
+  
+  const documentTitle = getDocumentListTitle(detailedDocument)
+  const versionName = "Protokolldatum"
+  const versionDate = formatDate(detailedDocument.version_date)
+  const uploadDate = versionDate
+  const pdfPath = `/api/files/${documentId}`
+
 
   return (
     <div className="flex min-h-0 flex-col gap-4">
@@ -42,17 +109,9 @@ export function SingleDocumentView({ document }: { document: ProtocolEntry | nul
               <RiFilePdf2Line />
             </div>
             <div className="min-w-0 flex-1">
-              <CardTitle className="mb-0.5 truncate">{documentName}</CardTitle>
-              <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                <span>Zugriffsstatus: {DEFAULT_ACCESS_RIGHT}</span>
-                <span className="mx-1 font-bold">·</span>
-                <span>
-                  {versionName}: {versionDate}
-                </span>
-                <span className="mx-1 font-bold">·</span>
-                <span>Hochgeladen: {uploadDate}</span>
-                <span className="mx-1 font-bold">·</span>
-                <span>Größe: {DEFAULT_SIZE}</span>
+              <CardTitle className="mb-0.5 truncate">{documentTitle}</CardTitle>
+              <div className="text-sm text-muted-foreground">
+                {`Zugriffsstatus: ${DEFAULT_ACCESS_RIGHT} · ${versionName}: ${versionDate} · Hochgeladen: ${uploadDate} · Größe: ${fileSize}`}
               </div>
             </div>
           </div>
@@ -62,7 +121,7 @@ export function SingleDocumentView({ document }: { document: ProtocolEntry | nul
           <Separator />
 
           <div className="flex flex-1 overflow-hidden rounded-xl border">
-            <iframe src={PDF_PATH} className="h-full w-full flex-1" title={documentName} />
+            <iframe src={pdfPath} className="h-full w-full flex-1" title={documentTitle} />
           </div>
         </CardContent>
       </Card>

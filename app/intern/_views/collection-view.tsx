@@ -1,16 +1,14 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { SingleDocumentView } from "./single-document-view"
-import { Button } from "@/components/ui/button"
+// 1. React / Next
+import { useMemo, useState, useEffect } from "react"
+
+// 2. Externe Libraries
+import { RiCalendarLine, RiFilterLine, RiFilterOffLine } from "@remixicon/react"
+
+// 3. UI-Komponenten / shadcn
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  protocolEntries,
-  protocolTypeLabels,
-  type ProtocolEntry,
-  type ProtocolType,
-} from "@/lib/protocols"
-import { RiCalendarLine, RiFilterLine, RiSearchLine } from "@remixicon/react"
+import { SearchForm } from "@/components/search-form"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,111 +20,134 @@ import {
   DropdownMenuSubContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu"
-import { SearchForm } from "@/components/search-form"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
-type FilterKind = "semester" | "year"
+// 4. Eigene App-Komponenten / Views
+import { SingleDocumentView } from "./single-document-view"
 
-function normalizeProtocolType(type: string): ProtocolType | null {
-  const normalizedType = type.toLowerCase()
+// 5. Eigene lib/types/utils
+import { type DBListDocument } from "@/types/documents"
+import { getDocumentListTitle } from "@/lib/format/document-labels"
+import { cn } from "@/lib/utils"
 
-  if (normalizedType === "av" || normalizedType === "ac" || normalizedType === "dac" || normalizedType === "cc") {
-    return normalizedType
-  }
+type ActiveFilter =
+    | { kind: "semester"; value: string }
+    | { kind: "year"; value: string }
+    | null
 
-  return null
-}
-
-function getYear(dateString: string): string {
-  return String(new Date(dateString).getFullYear())
-}
-
-function formatDate(dateString: string): string {
-  return new Intl.DateTimeFormat("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(dateString))
-}
-
-export function CollectionView({params}: {
-  params: {
-    type: string
-  }
+export function CollectionView({
+  docType,
+  conventType,
+  title,
+}: {
+  docType: string
+  conventType: string
+  title: string
 }) {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [selectedFilterKind, setSelectedFilterKind] = useState<FilterKind>("semester")
-  const [selectedFilterValue, setSelectedFilterValue] = useState("")
-  const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null)
+  const [documents, setDocuments] = useState<DBListDocument[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [selectedDocumentId, setSelectedDocumentId] = useState<number | null>(null)
+  const [activeFilter, setActiveFilter] = useState<ActiveFilter>(null)
 
-  const currentType = normalizeProtocolType(params.type)
+  useEffect(() => {
+    async function loadDocuments() {
+      try {
+        setIsLoading(true)
+        
+        const searchParams = new URLSearchParams({
+          doc_type: docType,
+          convent_type: conventType,
+        })
 
-  const protocolsForType = useMemo(() => {
-    if (!currentType) {
-      return []
+        const response = await fetch(`/api/documents?${searchParams.toString()}`)
+
+        if (!response.ok) {
+          setDocuments([])
+          return
+        }
+
+        const data = await response.json()
+
+        if (!data?.ok) {
+          setDocuments([])
+          return
+        }
+
+        setDocuments(
+          data.documents.map((document: DBListDocument) => ({
+            ...document,
+            version_date: new Date(document.version_date),
+          }))
+        )
+      } catch (error) {
+        console.error(error)
+        setDocuments([])
+      } finally {
+        setIsLoading(false)
+      }
     }
 
-    return protocolEntries
-      .filter((entry) => entry.type === currentType)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  }, [currentType])
+    loadDocuments()
+  }, [docType, conventType])
 
+  // FILTER
+  // useMemo: berechne die Optionen nur neu, wenn sich die Dokumente ändern 
+  // [...] spreade in Array, new Set keine Duplikate, filter(Boolean) entfernt undefined, sortiere alphabetisch
   const semesterOptions = useMemo(() => {
-    return [...new Set(protocolsForType.map((entry) => entry.semester))]
-      .sort((a, b) => a.localeCompare(b, "de"))
-  }, [protocolsForType])
+    return [
+      ...new Set(
+        documents
+          .map((document) => document.semester)
+          .filter((semester): semester is string => Boolean(semester))
+      ),
+    ].sort((a, b) => a.localeCompare(b, "de"))
+  }, [documents])
 
   const yearOptions = useMemo(() => {
-    return [...new Set(protocolsForType.map((entry) => getYear(entry.date)))]
+    return [...new Set(documents.map((document) => String(document.version_date.getFullYear())))]
       .sort((a, b) => Number(b) - Number(a))
-  }, [protocolsForType])
+  }, [documents])
 
-  const activeFilterOptions = selectedFilterKind === "semester" ? semesterOptions : yearOptions
-  const activeFilterKindLabel = selectedFilterKind === "semester" ? "Semester" : "Jahr"
-  const activeFilterValue =
-    activeFilterOptions.includes(selectedFilterValue) ? selectedFilterValue : activeFilterOptions[0] ?? ""
+  const filteredDocuments = useMemo(() => {
+    return documents.filter((document) => {
+      if (!activeFilter) return true
 
-  const filteredProtocols = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLowerCase()
+      if (activeFilter.kind === "semester") {
+        return document.semester === activeFilter.value
+      }
 
-    return protocolsForType.filter((entry: ProtocolEntry) => {
-      const entryYear = getYear(entry.date)
-      const matchesActiveFilter =
-        selectedFilterKind === "semester"
-          ? entry.semester === activeFilterValue
-          : entryYear === activeFilterValue
-
-      const matchesSearch =
-        normalizedSearch.length === 0 ||
-        entry.name.toLowerCase().includes(normalizedSearch) ||
-        entry.semester.toLowerCase().includes(normalizedSearch) ||
-        formatDate(entry.date).includes(normalizedSearch)
-
-      return matchesActiveFilter && matchesSearch
+      return String(document.version_date.getFullYear()) === activeFilter.value
     })
-  }, [protocolsForType, searchTerm, selectedFilterKind, activeFilterValue])
+  }, [documents, activeFilter])
 
-  const pageTitle = currentType ? protocolTypeLabels[currentType] : "Protokolle"
-
-  const selectedDocument =
-    filteredProtocols.find((entry) => entry.id === selectedDocumentId) ??
-    filteredProtocols[0] ??
-    null
-  const activeDocumentId = selectedDocument?.id ?? null
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">Lade Dokumente...</p>
+  }
 
   return (
     <main className="grid h-full gap-4 xl:grid-cols-[minmax(360px,1fr)_minmax(0,1.3fr)]">
       <Card className="min-h-0">
         <CardHeader className="gap-2">
-          <CardTitle>{pageTitle}</CardTitle>
+          <CardTitle>{title}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center md:col-span-2 gap-3">
-            <SearchForm className="w-1/2 [&_[data-sidebar=group]]:p-0" placeholder="Durchsuchen..." />
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 md:col-span-2">
+            <SearchForm placeholder="Durchsuchen..." className="w-2/3" />
+            
             <div className="flex gap-3 items-center w-1/2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="outline" className="h-8 gap-1.5">
-                    <RiFilterLine className="size-4" />
+                  <Button type="button" variant="outline" className="h-8">
+                    <RiFilterLine data-icon="inline-start" />
                     <span>Filter</span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -139,10 +160,7 @@ export function CollectionView({params}: {
                         {semesterOptions.map((semester) => (
                           <DropdownMenuItem
                             key={semester}
-                            onClick={() => {
-                              setSelectedFilterKind("semester")
-                              setSelectedFilterValue(semester)
-                            }}
+                            onClick={() => setActiveFilter({ kind: "semester", value: semester })}
                           >
                             <span className="whitespace-nowrap">{semester}</span>
                           </DropdownMenuItem>
@@ -156,10 +174,7 @@ export function CollectionView({params}: {
                         {yearOptions.map((year) => (
                           <DropdownMenuItem
                             key={year}
-                            onClick={() => {
-                              setSelectedFilterKind("year")
-                              setSelectedFilterValue(year)
-                            }}
+                            onClick={() => setActiveFilter({ kind: "year", value: year })}
                           >
                             <span className="whitespace-nowrap">{year}</span>
                           </DropdownMenuItem>
@@ -170,49 +185,79 @@ export function CollectionView({params}: {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <span className="text-sm text-muted-foreground">
-                {activeFilterKindLabel}: <span className="whitespace-nowrap">{activeFilterValue || "-"}</span>
-              </span>
+              {activeFilter && (
+                <>
+                  <span className="text-sm text-muted-foreground">
+                    {activeFilter.kind === "semester" ? "Semester" : "Jahr"}:{" "}
+                    <span className="whitespace-nowrap">{activeFilter.value}</span>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    onClick={() => setActiveFilter(null)}
+                    aria-label="Filter zurücksetzen"
+                  >
+                    <RiFilterOffLine data-icon="inline-start" />
+                  </Button>
+                </>
+              )}
             </div>
           </div>
 
           <p className="text-sm text-muted-foreground">
-            {filteredProtocols.length} Protokoll(e) gefunden
+            {filteredDocuments.length} Protokoll(e) gefunden
           </p>
 
-          <div className="space-y-2">
-            {filteredProtocols.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => setSelectedDocumentId(entry.id)}
-                className="w-full cursor-pointer rounded-lg border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/50"
-                data-active={activeDocumentId === entry.id}
-              >
-                <h2 className="font-medium text-card-foreground">{entry.name}</h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <span>Semester: {entry.semester}</span>
-                  <span className="font-bold">·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <RiCalendarLine className="size-4" />
-                    {formatDate(entry.date)}
-                  </span>
-                </div>
-              </button>
-            ))}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Titel</TableHead>
+                <TableHead className="w-[140px]">Semester</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredDocuments.map((entry) => (
+                <TableRow
+                  key={entry.id}
+                  onClick={() => setSelectedDocumentId(entry.id)}
+                  aria-selected={selectedDocumentId === entry.id}
+                  className={cn(
+                    "cursor-pointer",
+                    selectedDocumentId === entry.id && "bg-muted"
+                  )}
+                >
+                  <TableCell className="font-medium">
+                    {getDocumentListTitle(entry)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className="gap-1">
+                      <RiCalendarLine data-icon="inline-start" />
+                      {entry.semester ?? "-"}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
 
-            {filteredProtocols.length === 0 && (
-              <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-                Keine Protokolle fuer diese Filter gefunden.
-              </div>
-            )}
-          </div>
+              {filteredDocuments.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={2}>
+                    <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+                      Keine Protokolle fuer diese Filter gefunden.
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
+      
+      <SingleDocumentView documentId={selectedDocumentId} />
+      
 
-      <SingleDocumentView document={selectedDocument} />
-
-      {!currentType && (
+      {!conventType && (
         <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Unbekannter Protokoll-Typ in der URL.
         </div>
