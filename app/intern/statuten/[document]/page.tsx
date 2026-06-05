@@ -6,8 +6,8 @@ export default async function Page({
   params: Promise<{ document: string }>
 }) {
   const resolvedParams = await params
-
+  const documentId = 1
   return (
-    <SingleDocumentView params={resolvedParams} />
+    <SingleDocumentView documentId={documentId} />
   )
 }
