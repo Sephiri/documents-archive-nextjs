@@ -11,29 +11,13 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { RiFilePdf2Line } from "@remixicon/react"
 
-import { type DetailedDocument } from "@/types/documents"
-import { getDocumentListTitle, formatDate } from "@/lib/format/document-labels"
+import { formatDate, getDocumentListTitle } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
+import { type DetailedDocument } from "@/types/documents"
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
 export function SingleDocumentView({ documentId }: { documentId: number | null }) {
-  
-  if (!documentId) {
-    return (
-      <div className="flex min-h-0 h-full flex-col gap-4">
-        <Card className="flex min-h-0 flex-1 flex-col gap-0">
-          <CardHeader>
-            <CardTitle>Kein Dokument ausgewählt</CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Wähle links ein Dokument aus, um Details zu sehen.
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
-
   const [detailedDocument, setDetailedDocument] = useState<DetailedDocument | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
 
@@ -73,6 +57,21 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
     loadDocumentDetail()
   }, [documentId])
 
+  if (!documentId) {
+    return (
+      <div className="flex min-h-0 h-full flex-col gap-4">
+        <Card className="flex min-h-0 flex-1 flex-col gap-0">
+          <CardHeader>
+            <CardTitle>Kein Dokument ausgewählt</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Wähle links ein Dokument aus, um Details zu sehen.
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   if (!detailedDocument) {
     return (
       <div className="flex min-h-0 h-full flex-col gap-4">
@@ -92,7 +91,7 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
       ? "Lädt..."
       : "Unbekannt"
 
-  
+
   const documentTitle = getDocumentListTitle(detailedDocument)
   const versionName = "Protokolldatum"
   const versionDate = formatDate(detailedDocument.version_date)

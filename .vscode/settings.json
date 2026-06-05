@@ -10,5 +10,9 @@
         "**/node_modules": true,
         "**/.next": true,
         "**/dist": true
+    },
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "always" // "explicit"
     }
 }
