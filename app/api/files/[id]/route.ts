@@ -1,6 +1,4 @@
-import fs from "fs/promises"
-import path from "path"
-
+import { readArchiveFile } from "@/lib/server/files"
 import { getDocumentById } from "@/lib/server/documents"
 import { getDocumentListTitle } from "@/lib/format/document-labels"
 
@@ -21,26 +19,21 @@ export async function GET(
     return new Response("Datei nicht gefunden", { status: 404 })
   }
 
-  if (!process.env.ARCHIVE_ROOT) {
-    return new Response("ARCHIVE_ROOT ist nicht gesetzt", { status: 500 })
-  }
-
-  const fullPath = path.join(process.env.ARCHIVE_ROOT, document.archive_path)
-
   try {
-    const fileBuffer = await fs.readFile(fullPath)
+    const fileBuffer = await readArchiveFile(document.archive_path)
 
     const title = getDocumentListTitle(document)
     const filename = `${title}.pdf`
 
-    return new Response(fileBuffer, {
+    return new Response(new Uint8Array(fileBuffer), {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `inline; filename="${filename}"`,
       },
     })
   } catch (error) {
-    console.error(error)
+    console.error("readArchiveFile failed:", error)
+
     return new Response("Datei konnte nicht geladen werden", { status: 500 })
   }
 }
