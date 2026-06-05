@@ -1,27 +1,27 @@
 "use client"
 
 // 1. React / Next
-import { useMemo, useState, useEffect } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 // 2. Externe Libraries
 import { RiCalendarLine, RiFilterLine, RiFilterOffLine } from "@remixicon/react"
 
 // 3. UI-Komponenten / shadcn
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { SearchForm } from "@/components/search-form"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSub,
-  DropdownMenuTrigger,
-  DropdownMenuSubTrigger,
   DropdownMenuSubContent,
-  DropdownMenuItem,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import {
   Table,
   TableBody,
@@ -35,14 +35,14 @@ import {
 import { SingleDocumentView } from "./single-document-view"
 
 // 5. Eigene lib/types/utils
-import { type DBListDocument } from "@/types/documents"
 import { getDocumentListTitle } from "@/lib/format/document-labels"
 import { cn } from "@/lib/utils"
+import { type DBListDocument } from "@/types/documents"
 
 type ActiveFilter =
-    | { kind: "semester"; value: string }
-    | { kind: "year"; value: string }
-    | null
+  | { kind: "semester"; value: string }
+  | { kind: "year"; value: string }
+  | null
 
 export function CollectionView({
   docType,
@@ -63,7 +63,7 @@ export function CollectionView({
     async function loadDocuments() {
       try {
         setIsLoading(true)
-        
+
         const searchParams = new URLSearchParams({
           doc_type: docType,
           convent_type: conventType,
@@ -131,8 +131,8 @@ export function CollectionView({
       const matchesSearch = normalizedSearch.length === 0
         ? true
         : getDocumentListTitle(document)
-            .toLowerCase()
-            .includes(normalizedSearch)
+          .toLowerCase()
+          .includes(normalizedSearch)
 
       return matchesActiveFilter && matchesSearch
     })
@@ -151,7 +151,7 @@ export function CollectionView({
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center gap-3 md:col-span-2">
             <SearchForm className="w-2/3" value={searchTerm} onChange={setSearchTerm} />
-            
+
             <div className="flex gap-3 items-center w-1/2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -262,9 +262,9 @@ export function CollectionView({
           </Table>
         </CardContent>
       </Card>
-      
+
       <SingleDocumentView documentId={selectedDocumentId} />
-      
+
 
       {!conventType && (
         <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
