@@ -57,6 +57,7 @@ export function CollectionView({
   const [isLoading, setIsLoading] = useState(true)
   const [selectedDocumentId, setSelectedDocumentId] = useState<number | null>(null)
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>(null)
+  const [searchTerm, setSearchTerm] = useState("")
 
   useEffect(() => {
     async function loadDocuments() {
@@ -118,16 +119,24 @@ export function CollectionView({
   }, [documents])
 
   const filteredDocuments = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase()
+
     return documents.filter((document) => {
-      if (!activeFilter) return true
+      const matchesActiveFilter = !activeFilter
+        ? true
+        : activeFilter.kind === "semester"
+          ? document.semester === activeFilter.value
+          : String(document.version_date.getFullYear()) === activeFilter.value
 
-      if (activeFilter.kind === "semester") {
-        return document.semester === activeFilter.value
-      }
+      const matchesSearch = normalizedSearch.length === 0
+        ? true
+        : getDocumentListTitle(document)
+            .toLowerCase()
+            .includes(normalizedSearch)
 
-      return String(document.version_date.getFullYear()) === activeFilter.value
+      return matchesActiveFilter && matchesSearch
     })
-  }, [documents, activeFilter])
+  }, [documents, activeFilter, searchTerm])
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Lade Dokumente...</p>
@@ -141,7 +150,7 @@ export function CollectionView({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center gap-3 md:col-span-2">
-            <SearchForm placeholder="Durchsuchen..." className="w-2/3" />
+            <SearchForm className="w-2/3" value={searchTerm} onChange={setSearchTerm} />
             
             <div className="flex gap-3 items-center w-1/2">
               <DropdownMenu>

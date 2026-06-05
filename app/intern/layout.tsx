@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { Separator } from '@/components/ui/separator';
-import { SearchForm } from "@/components/search-form"
 import { RiArrowRightSLine } from "@remixicon/react"
 import {
   Sidebar,
@@ -148,8 +147,6 @@ export default function InternLayout({ children }: { children: React.ReactNode }
               />
             </div>
           </Link>
-
-          <SearchForm placeholder="Durchsuchen..." />
         </SidebarHeader>
 
         <Separator />
