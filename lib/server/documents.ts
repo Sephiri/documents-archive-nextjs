@@ -1,7 +1,7 @@
 import "server-only"
 import { db } from "@/lib/server/db"
 import { calcSemester, parseDateOnly } from "../format/document-labels"
-import { ApiListDocument, ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
+import { ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
 import { getFileSizeBytes } from "@/lib/server/files"
 
 
@@ -48,7 +48,7 @@ export async function getAllListDocuments(): Promise<ListDocument[]> {
 // gefilterte Dokumente für CollectionView
 export async function getFilteredDocuments(
   filters: DocumentFilters
-): Promise<ApiListDocument[]> {
+): Promise<ListDocument[]> {
   const conditions: string[] = []
   const values: Array<string | number> = []
 
@@ -78,7 +78,7 @@ export async function getFilteredDocuments(
 
   const semesterFilter = filters.semester?.trim().toUpperCase()
 
-  const result = await db.query<Omit<ApiListDocument, "semester">>(
+  const result = await db.query<Omit<ListDocument, "semester">>(
     `
     SELECT
       id,
