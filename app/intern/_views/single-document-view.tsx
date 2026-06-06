@@ -11,9 +11,9 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { RiFilePdf2Line } from "@remixicon/react"
 
-import { formatDate, getDocumentListTitle } from "@/lib/format/document-labels"
+import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
-import { type DetailedDocument } from "@/types/documents"
+import { type ApiDetailedDocument, type DetailedDocument } from "@/types/documents"
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
@@ -45,9 +45,11 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
           return
         }
 
+        const document = data.document as ApiDetailedDocument
+
         setDetailedDocument({
-          ...data.document,
-          version_date: new Date(data.document.version_date),
+          ...document,
+          version_date: parseDateOnly(document.version_date),
         })
       } finally {
         setIsLoadingDetail(false)
