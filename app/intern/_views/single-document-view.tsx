@@ -11,9 +11,14 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { RiFilePdf2Line } from "@remixicon/react"
 
-import { formatDate, getDocumentListTitle } from "@/lib/format/document-labels"
+import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
-import { type DetailedDocument } from "@/types/documents"
+import { type DateOnlyString, type DetailedDocument } from "@/types/documents"
+
+type FetchedDetailedDocument = Omit<DetailedDocument, "version_date" | "uploaded_at"> & {
+  version_date: DateOnlyString
+  uploaded_at: DateOnlyString
+}
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
@@ -45,9 +50,12 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
           return
         }
 
+        const document = data.document as FetchedDetailedDocument
+
         setDetailedDocument({
-          ...data.document,
-          version_date: new Date(data.document.version_date),
+          ...document,
+          version_date: parseDateOnly(document.version_date),
+          uploaded_at: parseDateOnly(document.uploaded_at),
         })
       } finally {
         setIsLoadingDetail(false)
@@ -95,7 +103,7 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
   const documentTitle = getDocumentListTitle(detailedDocument)
   const versionName = "Protokolldatum"
   const versionDate = formatDate(detailedDocument.version_date)
-  const uploadDate = versionDate
+  const uploadDate = formatDate(detailedDocument.uploaded_at)
   const pdfPath = `/api/files/${documentId}`
 
 

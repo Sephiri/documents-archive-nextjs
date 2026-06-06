@@ -1,3 +1,5 @@
+export type DateOnlyString = `${number}-${number}-${number}`
+
 export type Document = {
     id: number
     hash: string
@@ -12,13 +14,14 @@ export type Document = {
     metadata: Record<string, unknown>
 }
 
-export type DBListDocument = Omit<Document, "hash" | "uploaded_at" | "archive_path" | "content_md" | "metadata"> & {
-    semester: string
-}
-
-export type ListDocument = Omit<DBListDocument, "version_date"> & {
-    version_date: string
-    semester: string
+export type ListDocument = {
+  id: number
+  doc_type: string
+  convent_type: string | null
+  is_extraordinary: boolean | null
+  convent_number: number | null
+  version_date: DateOnlyString
+  semester: string
 }
 
 export type DocumentFilters = {

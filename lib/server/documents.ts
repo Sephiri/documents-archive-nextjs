@@ -1,7 +1,7 @@
 import "server-only"
 import { db } from "@/lib/server/db"
-import { calcSemester } from "../format/document-labels"
-import { DBListDocument, ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
+import { calcSemester, parseDateOnly } from "../format/document-labels"
+import { ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
 import { getFileSizeBytes } from "@/lib/server/files"
 
 
@@ -25,27 +25,10 @@ export async function getAllDocuments(): Promise<Document[]> {
   return result.rows
 }
 
-// Listenansicht in CollectionView
-export async function getAllListDocuments(): Promise<ListDocument[]> {
-  const result = await db.query<ListDocument>(`
-    SELECT
-      id,
-      doc_type,
-      convent_type,
-      is_extraordinary,
-      convent_number,
-      version_date,
-    FROM documents
-    ORDER BY version_date DESC
-  `)
-
-  return result.rows
-}
-
 // gefilterte Dokumente für CollectionView
 export async function getFilteredDocuments(
   filters: DocumentFilters
-): Promise<DBListDocument[]> {
+): Promise<ListDocument[]> {
   const conditions: string[] = []
   const values: Array<string | number> = []
 
@@ -73,9 +56,9 @@ export async function getFilteredDocuments(
   const whereClause =
     conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : ""
 
-    const semesterFilter = filters.semester?.trim().toUpperCase()
+  const semesterFilter = filters.semester?.trim().toUpperCase()
 
-  const result = await db.query<Omit<DBListDocument, "semester">>(
+  const result = await db.query<Omit<ListDocument, "semester">>(
     `
     SELECT
       id,
@@ -83,7 +66,7 @@ export async function getFilteredDocuments(
       convent_type,
       is_extraordinary,
       convent_number,
-      version_date
+      version_date::date::text AS version_date
     FROM documents
     ${whereClause}
     ORDER BY version_date DESC, convent_number DESC NULLS LAST
@@ -91,16 +74,17 @@ export async function getFilteredDocuments(
     `,
     values
   )
-    const mapped = result.rows.map((row) => ({
-      ...row,
-      semester: calcSemester(row.version_date),
-    }))
 
-    if (!semesterFilter) {
-      return mapped
-    }
+  const mapped = result.rows.map((row) => ({
+    ...row,
+    semester: calcSemester(parseDateOnly(row.version_date)),
+  }))
 
-    return mapped.filter((row) => row.semester.toUpperCase() === semesterFilter)
+  if (!semesterFilter) {
+    return mapped
+  }
+
+  return mapped.filter((row) => row.semester.toUpperCase() === semesterFilter)
 }
 
 // Detailansicht in SingleDocumentView
@@ -112,10 +96,10 @@ export async function getDocumentById(id: number): Promise<DetailedDocument | nu
       doc_type,
       convent_type,
       version_date,
+      uploaded_at,
       archive_path,
       convent_number,
-      is_extraordinary,
-      metadata
+      is_extraordinary
     FROM documents
     WHERE id = $1
     LIMIT 1

@@ -1,3 +1,4 @@
+import { toDateOnlyString } from "@/lib/format/document-labels"
 import { getDocumentById } from "@/lib/server/documents"
 
 export async function GET(
@@ -28,7 +29,8 @@ export async function GET(
       ok: true,
       document: {
         ...document,
-        version_date: document.version_date.toISOString(),
+        version_date: toDateOnlyString(document.version_date),
+        uploaded_at: toDateOnlyString(document.uploaded_at),
         pdf_url: `/api/files/${document.id}`,
       },
     })
