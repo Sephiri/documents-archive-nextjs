@@ -13,7 +13,11 @@ import { RiFilePdf2Line } from "@remixicon/react"
 
 import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
-import { type ApiDetailedDocument, type DetailedDocument } from "@/types/documents"
+import { type DateOnlyString, type DetailedDocument } from "@/types/documents"
+
+type FetchedDetailedDocument = Omit<DetailedDocument, "version_date"> & {
+  version_date: DateOnlyString
+}
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
@@ -45,7 +49,7 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
           return
         }
 
-        const document = data.document as ApiDetailedDocument
+        const document = data.document as FetchedDetailedDocument
 
         setDetailedDocument({
           ...document,
