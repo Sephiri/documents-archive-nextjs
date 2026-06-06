@@ -35,9 +35,9 @@ import {
 import { SingleDocumentView } from "./single-document-view"
 
 // 5. Eigene lib/types/utils
-import { getDocumentListTitle } from "@/lib/format/document-labels"
+import { getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { cn } from "@/lib/utils"
-import { type DBListDocument } from "@/types/documents"
+import { type ApiListDocument, type DBListDocument } from "@/types/documents"
 
 type ActiveFilter =
   | { kind: "semester"; value: string }
@@ -84,9 +84,9 @@ export function CollectionView({
         }
 
         setDocuments(
-          data.documents.map((document: DBListDocument) => ({
+          data.documents.map((document: ApiListDocument) => ({
             ...document,
-            version_date: new Date(document.version_date),
+            version_date: parseDateOnly(document.version_date),
           }))
         )
       } catch (error) {
