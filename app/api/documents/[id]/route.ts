@@ -30,6 +30,7 @@ export async function GET(
       document: {
         ...document,
         version_date: toDateOnlyString(document.version_date),
+        uploaded_at: toDateOnlyString(document.uploaded_at),
         pdf_url: `/api/files/${document.id}`,
       },
     })
