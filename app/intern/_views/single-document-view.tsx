@@ -15,8 +15,9 @@ import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/do
 import { formatFileSize } from "@/lib/format/file-format"
 import { type DateOnlyString, type DetailedDocument } from "@/types/documents"
 
-type FetchedDetailedDocument = Omit<DetailedDocument, "version_date"> & {
+type FetchedDetailedDocument = Omit<DetailedDocument, "version_date" | "uploaded_at"> & {
   version_date: DateOnlyString
+  uploaded_at: DateOnlyString
 }
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
@@ -54,6 +55,7 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
         setDetailedDocument({
           ...document,
           version_date: parseDateOnly(document.version_date),
+          uploaded_at: parseDateOnly(document.uploaded_at),
         })
       } finally {
         setIsLoadingDetail(false)
@@ -101,7 +103,7 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
   const documentTitle = getDocumentListTitle(detailedDocument)
   const versionName = "Protokolldatum"
   const versionDate = formatDate(detailedDocument.version_date)
-  const uploadDate = versionDate
+  const uploadDate = formatDate(detailedDocument.uploaded_at)
   const pdfPath = `/api/files/${documentId}`
 
 
