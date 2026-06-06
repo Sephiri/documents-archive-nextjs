@@ -25,26 +25,6 @@ export async function getAllDocuments(): Promise<Document[]> {
   return result.rows
 }
 
-// Listenansicht in CollectionView
-export async function getAllListDocuments(): Promise<ListDocument[]> {
-  const result = await db.query<Omit<ListDocument, "semester">>(`
-    SELECT
-      id,
-      doc_type,
-      convent_type,
-      is_extraordinary,
-      convent_number,
-      version_date::date::text AS version_date
-    FROM documents
-    ORDER BY version_date DESC
-  `)
-
-  return result.rows.map((row) => ({
-    ...row,
-    semester: calcSemester(parseDateOnly(row.version_date)),
-  }))
-}
-
 // gefilterte Dokumente für CollectionView
 export async function getFilteredDocuments(
   filters: DocumentFilters
