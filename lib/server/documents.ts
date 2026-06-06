@@ -96,10 +96,10 @@ export async function getDocumentById(id: number): Promise<DetailedDocument | nu
       doc_type,
       convent_type,
       version_date,
+      uploaded_at,
       archive_path,
       convent_number,
-      is_extraordinary,
-      metadata
+      is_extraordinary
     FROM documents
     WHERE id = $1
     LIMIT 1
