@@ -1,7 +1,7 @@
 import "server-only"
 import { db } from "@/lib/server/db"
-import { calcSemester } from "../format/document-labels"
-import { DBListDocument, ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
+import { calcSemester, parseDateOnly } from "../format/document-labels"
+import { ApiListDocument, ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
 import { getFileSizeBytes } from "@/lib/server/files"
 
 
@@ -27,25 +27,28 @@ export async function getAllDocuments(): Promise<Document[]> {
 
 // Listenansicht in CollectionView
 export async function getAllListDocuments(): Promise<ListDocument[]> {
-  const result = await db.query<ListDocument>(`
+  const result = await db.query<Omit<ListDocument, "semester">>(`
     SELECT
       id,
       doc_type,
       convent_type,
       is_extraordinary,
       convent_number,
-      version_date,
+      version_date::date::text AS version_date
     FROM documents
     ORDER BY version_date DESC
   `)
 
-  return result.rows
+  return result.rows.map((row) => ({
+    ...row,
+    semester: calcSemester(parseDateOnly(row.version_date)),
+  }))
 }
 
 // gefilterte Dokumente für CollectionView
 export async function getFilteredDocuments(
   filters: DocumentFilters
-): Promise<DBListDocument[]> {
+): Promise<ApiListDocument[]> {
   const conditions: string[] = []
   const values: Array<string | number> = []
 
@@ -73,9 +76,9 @@ export async function getFilteredDocuments(
   const whereClause =
     conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : ""
 
-    const semesterFilter = filters.semester?.trim().toUpperCase()
+  const semesterFilter = filters.semester?.trim().toUpperCase()
 
-  const result = await db.query<Omit<DBListDocument, "semester">>(
+  const result = await db.query<Omit<ApiListDocument, "semester">>(
     `
     SELECT
       id,
@@ -83,7 +86,7 @@ export async function getFilteredDocuments(
       convent_type,
       is_extraordinary,
       convent_number,
-      version_date
+      version_date::date::text AS version_date
     FROM documents
     ${whereClause}
     ORDER BY version_date DESC, convent_number DESC NULLS LAST
@@ -91,16 +94,17 @@ export async function getFilteredDocuments(
     `,
     values
   )
-    const mapped = result.rows.map((row) => ({
-      ...row,
-      semester: calcSemester(row.version_date),
-    }))
 
-    if (!semesterFilter) {
-      return mapped
-    }
+  const mapped = result.rows.map((row) => ({
+    ...row,
+    semester: calcSemester(parseDateOnly(row.version_date)),
+  }))
 
-    return mapped.filter((row) => row.semester.toUpperCase() === semesterFilter)
+  if (!semesterFilter) {
+    return mapped
+  }
+
+  return mapped.filter((row) => row.semester.toUpperCase() === semesterFilter)
 }
 
 // Detailansicht in SingleDocumentView
