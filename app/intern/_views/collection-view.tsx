@@ -37,7 +37,11 @@ import { SingleDocumentView } from "./single-document-view"
 // 5. Eigene lib/types/utils
 import { getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { cn } from "@/lib/utils"
-import { type DBListDocument, type ListDocument } from "@/types/documents"
+import { type ListDocument } from "@/types/documents"
+
+type ParsedListDocument = Omit<ListDocument, "version_date"> & {
+  version_date: Date
+}
 
 type ActiveFilter =
   | { kind: "semester"; value: string }
@@ -53,7 +57,7 @@ export function CollectionView({
   conventType: string
   title: string
 }) {
-  const [documents, setDocuments] = useState<DBListDocument[]>([])
+  const [documents, setDocuments] = useState<ParsedListDocument[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [selectedDocumentId, setSelectedDocumentId] = useState<number | null>(null)
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>(null)
