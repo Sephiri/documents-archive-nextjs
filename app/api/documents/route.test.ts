@@ -67,6 +67,33 @@ describe("GET /api/documents", () => {
         })
     })
 
+    const response = await GET(new Request("http://localhost/api/documents"))
+
+    expect(mockedGetFilteredDocuments).not.toHaveBeenCalled()
+    expect(response.status).toBe(400)
+    await expect(response.json()).resolves.toEqual({
+        ok: false,
+        error: "Ungültiges Jahr",
+    })
+})
+
+it("returns 500 when loading documents fails", async () => {
+    const consoleErrorSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined)
+
+    mockedGetFilteredDocuments.mockRejectedValue(new Error("database failed"))
+
+    const response = await GET(
+        new Request("http://localhost/api/documents?doc_type=protokoll")
+    )
+
+    expect(response.status).toBe(500)
+    await expect(response.json()).resolves.toEqual({
+        ok: false,
+        error: "Dokumente konnten nicht geladen werden",
+    })
+
     it("returns 400 for invalid year filters", async () => {
         const response = await GET(
             new Request("http://localhost/api/documents?year=abc")
