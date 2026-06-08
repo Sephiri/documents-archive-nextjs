@@ -115,3 +115,35 @@ export async function getDocumentById(id: number): Promise<DetailedDocument | nu
     file_size_bytes,
   }
 }
+
+// single-document-view für Statuten
+export async function getSingleDocumentByDocType(docType: string): Promise<DetailedDocument | null> {
+  const result = await db.query<Omit<DetailedDocument, "file_size_bytes">>(
+    `
+    SELECT
+      id,
+      doc_type,
+      convent_type,
+      version_date,
+      uploaded_at,
+      archive_path,
+      convent_number,
+      is_extraordinary
+    FROM documents
+    WHERE doc_type = $1
+    LIMIT 1
+    `,
+    [docType]
+  )
+
+  const document = result.rows[0]
+
+  if (!document) return null
+
+  const file_size_bytes = await getFileSizeBytes(document.archive_path)
+
+  return {
+    ...document,
+    file_size_bytes,
+  }
+}

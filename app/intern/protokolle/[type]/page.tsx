@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { isProtocolType, protocolTypeLabels } from "@/lib/format/document-labels"
+import { getFilteredDocuments } from "@/lib/server/documents"
 import { CollectionView } from "../../_views/collection-view"
 
 // Next-Page bekommt params Object, eigene Views und Components müssen der convention nicht folgen
@@ -15,10 +16,14 @@ export default async function Page({
     notFound()
   }
 
+  const documents = await getFilteredDocuments({
+    docType: "protokoll",
+    conventType: type,
+  })
+
   return (
     <CollectionView
-      docType="protokoll"
-      conventType={type}
+      initialDocuments={documents}
       title={protocolTypeLabels[type]}
     />
   )

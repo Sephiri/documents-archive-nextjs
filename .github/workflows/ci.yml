@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
-
+      # Saubere, reproduzierbare Installation für CI aus package-lock.json. Erstellt genau den gleichen Stand wie auf dem lokalen Rechner und wählt nicht passende Version aus package.json aus.
       - name: Install dependencies
         run: npm ci
       
