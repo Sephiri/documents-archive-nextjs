@@ -15,6 +15,9 @@ const documents: ParsedListDocument[] = [
     is_extraordinary: false,
     convent_number: 1,
     version_date: new Date(2026, 5, 6),
+    uploaded_at: "2026-06-07",
+    archive_path: "protokolle/av-1.pdf",
+    file_size_bytes: 1234,
     semester: "SS26",
   },
   {
@@ -24,6 +27,9 @@ const documents: ParsedListDocument[] = [
     is_extraordinary: true,
     convent_number: 2,
     version_date: new Date(2027, 0, 10),
+    uploaded_at: "2027-01-11",
+    archive_path: "protokolle/cc-2.pdf",
+    file_size_bytes: 2345,
     semester: "WS26/27",
   },
 ]

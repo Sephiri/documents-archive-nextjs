@@ -10,6 +10,7 @@ export type Document = {
   version_date: Date
   uploaded_at: Date
   archive_path: string | null
+  file_size_bytes: number | null
   //content_md: string | null
   metadata: Record<string, unknown>
 }
@@ -21,6 +22,9 @@ export type ListDocument = {
   is_extraordinary: boolean | null
   convent_number: number | null
   version_date: DateOnlyString
+  uploaded_at: DateOnlyString
+  archive_path: string | null
+  file_size_bytes: number | null
   semester: string
 }
 
@@ -30,6 +34,4 @@ export type DocumentFilters = {
   year?: number
 }
 
-export type DetailedDocument = Omit<Document, "hash" | "metadata"> & {
-  file_size_bytes: number | null
-}
+export type DetailedDocument = Omit<Document, "hash" | "metadata">

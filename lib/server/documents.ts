@@ -4,30 +4,9 @@ import { calcSemester, parseDateOnly } from "@/lib/format/document-labels"
 import { db } from "@/lib/server/db"
 import {
   type DetailedDocument,
-  type Document,
   type DocumentFilters,
   type ListDocument,
 } from "@/types/documents"
-
-//Bisher noch kein usecase
-export async function getAllDocuments(): Promise<Document[]> {
-  const result = await db.query<Document>(`
-    SELECT
-      id,
-      doc_type,
-      convent_type,
-      version_date,
-      convent_number,
-      is_extraordinary,
-      archive_path,
-      content_md, 
-      metadata
-    FROM documents
-    ORDER BY id DESC
-  `)
-
-  return result.rows
-}
 
 // gefilterte Dokumente für CollectionView
 export async function getFilteredDocuments(
@@ -68,7 +47,10 @@ export async function getFilteredDocuments(
       convent_type,
       is_extraordinary,
       convent_number,
-      version_date::date::text AS version_date
+      version_date::date::text AS version_date,
+      uploaded_at::date::text AS uploaded_at,
+      archive_path,
+      file_size_bytes
     FROM documents
     ${whereClause}
     ORDER BY version_date DESC, convent_number DESC NULLS LAST
