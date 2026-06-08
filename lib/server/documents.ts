@@ -1,5 +1,7 @@
 import "server-only"
 
+import { unstable_cache } from "next/cache"
+
 import { calcSemester, parseDateOnly } from "@/lib/format/document-labels"
 import { db } from "@/lib/server/db"
 import {
@@ -112,3 +114,12 @@ export async function getSingleDocumentByDocType(docType: string): Promise<Detai
 
   return result.rows[0] ?? null
 }
+
+export const getCachedSingleDocumentByDocType = unstable_cache(
+  async (docType: string) => getSingleDocumentByDocType(docType),
+  ["single-document-by-doc-type"],
+  {
+    revalidate: 86400,
+    tags: ["statuten-documents"],
+  }
+)
