@@ -40,9 +40,10 @@ describe("calcSemester", () => {
 })
 
 describe("getDocumentListTitle", () => {
-  it("combines convent number, convent type and version date", () => {
+  it("combines convent number, convent type and version date for protocols", () => {
     expect(
       getDocumentListTitle({
+        doc_type: "protokoll",
         convent_number: 1,
         convent_type: "av",
         is_extraordinary: false,
@@ -51,9 +52,10 @@ describe("getDocumentListTitle", () => {
     ).toBe("1. AV 06.06.2026")
   })
 
-  it("marks extraordinary convents with the ao prefix", () => {
+  it("marks extraordinary protocol convents with the ao prefix", () => {
     expect(
       getDocumentListTitle({
+        doc_type: "protokoll",
         convent_number: 2,
         convent_type: "cc",
         is_extraordinary: true,
@@ -62,14 +64,27 @@ describe("getDocumentListTitle", () => {
     ).toBe("2. aoCC 06.06.2026")
   })
 
-  it("omits missing convent fields and keeps the date", () => {
+  it("omits missing protocol convent fields and keeps the date", () => {
     expect(
       getDocumentListTitle({
+        doc_type: "protokoll",
         convent_number: null,
         convent_type: null,
         is_extraordinary: null,
         version_date: new Date(2026, 5, 6),
       })
     ).toBe("06.06.2026")
+  })
+
+  it("uses the document type label for non-protocol documents", () => {
+    expect(
+      getDocumentListTitle({
+        doc_type: "satzung",
+        convent_number: null,
+        convent_type: null,
+        is_extraordinary: null,
+        version_date: new Date(2026, 5, 6),
+      })
+    ).toBe("Satzung")
   })
 })
