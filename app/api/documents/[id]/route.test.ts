@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getDocumentById } from "@/lib/server/documents"
-import { DetailedDocument } from "@/types/documents"
+import { type DetailedDocument } from "@/types/documents"
 import { GET } from "./route"
 
 vi.mock("@/lib/server/documents", () => ({
