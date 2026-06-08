@@ -1,7 +1,5 @@
 "use client"
 
-import { useEffect, useState } from "react"
-
 import {
   Card,
   CardContent,
@@ -98,48 +96,8 @@ export function SingleDocumentPanel({ document }: { document: SingleDocumentData
   )
 }
 
-export function SingleDocumentView({ documentApiPath }: { documentApiPath: string | null }) {
-  const [detailedDocument, setDetailedDocument] = useState<SingleDocumentData | null>(null)
-  const [isLoadingDetail, setIsLoadingDetail] = useState(false)
-
-  useEffect(() => {
-    async function loadDocumentDetail() {
-      if (!documentApiPath) {
-        setDetailedDocument(null)
-        return
-      }
-
-      try {
-        setIsLoadingDetail(true)
-        setDetailedDocument(null)
-
-        const response = await fetch(documentApiPath)
-
-        if (!response.ok) {
-          setDetailedDocument(null)
-          return
-        }
-
-        const data = await response.json()
-
-        if (!data?.ok) {
-          setDetailedDocument(null)
-          return
-        }
-
-        setDetailedDocument(data.document as SingleDocumentData)
-      } catch (error) {
-        console.error(error)
-        setDetailedDocument(null)
-      } finally {
-        setIsLoadingDetail(false)
-      }
-    }
-
-    loadDocumentDetail()
-  }, [documentApiPath])
-
-  if (!documentApiPath) {
+export function SingleDocumentView({ document }: { document: SingleDocumentData | null }) {
+  if (!document) {
     return (
       <SingleDocumentEmptyState
         title="Kein Dokument ausgewählt"
@@ -148,13 +106,5 @@ export function SingleDocumentView({ documentApiPath }: { documentApiPath: strin
     )
   }
 
-  if (!detailedDocument) {
-    return (
-      <SingleDocumentEmptyState
-        title={isLoadingDetail ? "Lade Dokument..." : "Dokument nicht gefunden"}
-      />
-    )
-  }
-
-  return <SingleDocumentPanel document={detailedDocument} />
+  return <SingleDocumentPanel document={document} />
 }
