@@ -1,17 +1,17 @@
 export type DateOnlyString = `${number}-${number}-${number}`
 
 export type Document = {
-    id: number
-    hash: string
-    doc_type: string
-    convent_type: string | null
-    is_extraordinary: boolean | null
-    convent_number: number | null
-    version_date: Date
-    uploaded_at: Date
-    archive_path: string | null
-    //content_md: string | null
-    metadata: Record<string, unknown>
+  id: number
+  hash: string
+  doc_type: string
+  convent_type: string | null
+  is_extraordinary: boolean | null
+  convent_number: number | null
+  version_date: Date
+  uploaded_at: Date
+  archive_path: string | null
+  //content_md: string | null
+  metadata: Record<string, unknown>
 }
 
 export type ListDocument = {
@@ -28,7 +28,6 @@ export type DocumentFilters = {
   docType?: string
   conventType?: string
   year?: number
-  semester?: string
 }
 
 export type DetailedDocument = Omit<Document, "hash" | "metadata"> & {

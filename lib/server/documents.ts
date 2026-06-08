@@ -1,9 +1,14 @@
 import "server-only"
-import { db } from "@/lib/server/db"
-import { calcSemester, parseDateOnly } from "../format/document-labels"
-import { ListDocument, DetailedDocument, Document, DocumentFilters } from "@/types/documents"
-import { getFileSizeBytes } from "@/lib/server/files"
 
+import { calcSemester, parseDateOnly } from "@/lib/format/document-labels"
+import { db } from "@/lib/server/db"
+import { getFileSizeBytes } from "@/lib/server/files"
+import {
+  type DetailedDocument,
+  type Document,
+  type DocumentFilters,
+  type ListDocument,
+} from "@/types/documents"
 
 //Bisher noch kein usecase
 export async function getAllDocuments(): Promise<Document[]> {
@@ -56,8 +61,6 @@ export async function getFilteredDocuments(
   const whereClause =
     conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : ""
 
-  const semesterFilter = filters.semester?.trim().toUpperCase()
-
   const result = await db.query<Omit<ListDocument, "semester">>(
     `
     SELECT
@@ -75,16 +78,10 @@ export async function getFilteredDocuments(
     values
   )
 
-  const mapped = result.rows.map((row) => ({
+  return result.rows.map((row) => ({
     ...row,
     semester: calcSemester(parseDateOnly(row.version_date)),
   }))
-
-  if (!semesterFilter) {
-    return mapped
-  }
-
-  return mapped.filter((row) => row.semester.toUpperCase() === semesterFilter)
 }
 
 // Detailansicht in SingleDocumentView
