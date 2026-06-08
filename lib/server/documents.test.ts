@@ -137,13 +137,13 @@ describe("document server queries", () => {
   })
 
   describe("getSingleDocumentByDocType", () => {
-    it("returns the first matching document type", async () => {
+    it("returns the first matching document type with date-only strings", async () => {
       const document = {
         id: 2,
         doc_type: "satzung",
         convent_type: null,
-        version_date: new Date(2026, 0, 6),
-        uploaded_at: new Date(2026, 0, 7),
+        version_date: "2026-01-06",
+        uploaded_at: "2026-01-07",
         archive_path: "statuten/satzung.pdf",
         convent_number: null,
         is_extraordinary: null,
@@ -156,6 +156,12 @@ describe("document server queries", () => {
       expect(mockedQuery).toHaveBeenCalledWith(
         expect.stringContaining("WHERE doc_type = $1"),
         ["satzung"]
+      )
+      expect(mockedQuery.mock.calls[0][0]).toContain(
+        "version_date::date::text AS version_date"
+      )
+      expect(mockedQuery.mock.calls[0][0]).toContain(
+        "uploaded_at::date::text AS uploaded_at"
       )
     })
 
