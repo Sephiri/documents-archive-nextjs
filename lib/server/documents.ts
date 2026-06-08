@@ -2,7 +2,6 @@ import "server-only"
 
 import { calcSemester, parseDateOnly } from "@/lib/format/document-labels"
 import { db } from "@/lib/server/db"
-import { getFileSizeBytes } from "@/lib/server/files"
 import {
   type DetailedDocument,
   type Document,
@@ -86,7 +85,7 @@ export async function getFilteredDocuments(
 
 // Detailansicht in SingleDocumentView
 export async function getDocumentById(id: number): Promise<DetailedDocument | null> {
-  const result = await db.query<Omit<DetailedDocument, "file_size_bytes">>(
+  const result = await db.query<DetailedDocument>(
     `
     SELECT
       id,
@@ -96,7 +95,8 @@ export async function getDocumentById(id: number): Promise<DetailedDocument | nu
       uploaded_at,
       archive_path,
       convent_number,
-      is_extraordinary
+      is_extraordinary,
+      file_size_bytes
     FROM documents
     WHERE id = $1
     LIMIT 1
@@ -104,21 +104,12 @@ export async function getDocumentById(id: number): Promise<DetailedDocument | nu
     [id]
   )
 
-  const document = result.rows[0]
-
-  if (!document) return null
-
-  const file_size_bytes = await getFileSizeBytes(document.archive_path)
-
-  return {
-    ...document,
-    file_size_bytes,
-  }
+  return result.rows[0] ?? null
 }
 
 // single-document-view für Statuten
 export async function getSingleDocumentByDocType(docType: string): Promise<DetailedDocument | null> {
-  const result = await db.query<Omit<DetailedDocument, "file_size_bytes">>(
+  const result = await db.query<DetailedDocument>(
     `
     SELECT
       id,
@@ -128,7 +119,8 @@ export async function getSingleDocumentByDocType(docType: string): Promise<Detai
       uploaded_at,
       archive_path,
       convent_number,
-      is_extraordinary
+      is_extraordinary,
+      file_size_bytes
     FROM documents
     WHERE doc_type = $1
     LIMIT 1
@@ -136,14 +128,5 @@ export async function getSingleDocumentByDocType(docType: string): Promise<Detai
     [docType]
   )
 
-  const document = result.rows[0]
-
-  if (!document) return null
-
-  const file_size_bytes = await getFileSizeBytes(document.archive_path)
-
-  return {
-    ...document,
-    file_size_bytes,
-  }
+  return result.rows[0] ?? null
 }
