@@ -10,6 +10,13 @@ export async function GET(request: Request) {
     const yearParam = searchParams.get("year")
     const year = yearParam ? Number(yearParam) : undefined
 
+    if (yearParam && !Number.isInteger(year)) {
+      return Response.json(
+        { ok: false, error: "Ungültiges Jahr" },
+        { status: 400 }
+      )
+    }
+
     const documents = await getFilteredDocuments({
       docType,
       conventType,
