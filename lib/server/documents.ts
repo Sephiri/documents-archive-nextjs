@@ -20,6 +20,7 @@ export async function getAllDocuments(): Promise<Document[]> {
       convent_number,
       is_extraordinary,
       archive_path,
+      file_size_bytes,
       content_md, 
       metadata
     FROM documents
@@ -68,7 +69,10 @@ export async function getFilteredDocuments(
       convent_type,
       is_extraordinary,
       convent_number,
-      version_date::date::text AS version_date
+      version_date::date::text AS version_date,
+      uploaded_at::date::text AS uploaded_at,
+      archive_path,
+      file_size_bytes
     FROM documents
     ${whereClause}
     ORDER BY version_date DESC, convent_number DESC NULLS LAST
