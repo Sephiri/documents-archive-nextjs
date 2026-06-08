@@ -1,22 +1,23 @@
-import { readArchiveFile } from "@/lib/server/files"
-import { getDocumentById } from "@/lib/server/documents"
+import { parseIntegerParam, textError } from "@/lib/api/route-helpers"
 import { getDocumentListTitle } from "@/lib/format/document-labels"
+import { getDocumentById } from "@/lib/server/documents"
+import { readArchiveFile } from "@/lib/server/files"
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params
-  const documentId = Number(id)
+  const documentId = parseIntegerParam(id)
 
-  if (!Number.isInteger(documentId)) {
-    return new Response("Ungültige Dokument-ID", { status: 400 })
+  if (documentId === null) {
+    return textError("Ungültige Dokument-ID", 400)
   }
 
   const document = await getDocumentById(documentId)
 
   if (!document || !document.archive_path) {
-    return new Response("Datei nicht gefunden", { status: 404 })
+    return textError("Datei nicht gefunden", 404)
   }
 
   try {
@@ -34,6 +35,6 @@ export async function GET(
   } catch (error) {
     console.error("readArchiveFile failed:", error)
 
-    return new Response("Datei konnte nicht geladen werden", { status: 500 })
+    return textError("Datei konnte nicht geladen werden", 500)
   }
 }
