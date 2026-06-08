@@ -1,4 +1,4 @@
-import { parseIntegerParam, textError } from "@/lib/api/route-helpers"
+import { textError } from "@/lib/api/route-helpers"
 import { getDocumentListTitle } from "@/lib/format/document-labels"
 import { getDocumentById } from "@/lib/server/documents"
 import { readArchiveFile } from "@/lib/server/files"
@@ -8,9 +8,9 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params
-  const documentId = parseIntegerParam(id)
+  const documentId = Number(id)
 
-  if (documentId === null) {
+  if (!Number.isInteger(documentId)) {
     return textError("Ungültige Dokument-ID", 400)
   }
 
