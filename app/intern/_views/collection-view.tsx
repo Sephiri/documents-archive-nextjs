@@ -1,7 +1,7 @@
 "use client"
 
 // 1. React / Next
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 // 2. Externe Libraries
 import { RiCalendarLine, RiFilterLine, RiFilterOffLine } from "@remixicon/react"
@@ -37,7 +37,6 @@ import {
   getSemesterOptions,
   getYearOptions,
   type ActiveFilter,
-  type ParsedListDocument,
 } from "./document-filters"
 import { SingleDocumentView } from "./single-document-view"
 
@@ -47,60 +46,24 @@ import { cn } from "@/lib/utils"
 import { type ListDocument } from "@/types/documents"
 
 export function CollectionView({
-  docType,
-  conventType,
+  initialDocuments,
   title,
 }: {
-  docType: string
-  conventType: string
+  initialDocuments: ListDocument[]
   title: string
 }) {
-  const [documents, setDocuments] = useState<ParsedListDocument[]>([])
-  const [isLoading, setIsLoading] = useState(true)
   const [selectedDocumentId, setSelectedDocumentId] = useState<number | null>(null)
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>(null)
   const [searchTerm, setSearchTerm] = useState("")
 
-  useEffect(() => {
-    async function loadDocuments() {
-      try {
-        setIsLoading(true)
-
-        const searchParams = new URLSearchParams({
-          doc_type: docType,
-          convent_type: conventType,
-        })
-
-        const response = await fetch(`/api/documents?${searchParams.toString()}`)
-
-        if (!response.ok) {
-          setDocuments([])
-          return
-        }
-
-        const data = await response.json()
-
-        if (!data?.ok) {
-          setDocuments([])
-          return
-        }
-
-        setDocuments(
-          data.documents.map((document: ListDocument) => ({
-            ...document,
-            version_date: parseDateOnly(document.version_date),
-          }))
-        )
-      } catch (error) {
-        console.error(error)
-        setDocuments([])
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadDocuments()
-  }, [docType, conventType])
+  const documents = useMemo(
+    () =>
+      initialDocuments.map((document) => ({
+        ...document,
+        version_date: parseDateOnly(document.version_date),
+      })),
+    [initialDocuments]
+  )
 
   const semesterOptions = useMemo(
     () => getSemesterOptions(documents),
@@ -117,10 +80,6 @@ export function CollectionView({
   const selectedDocumentApiPath = selectedDocumentId
     ? `/api/documents/${selectedDocumentId}`
     : null
-
-  if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Lade Dokumente...</p>
-  }
 
   return (
     <main className="grid h-full gap-4 xl:grid-cols-[minmax(360px,1fr)_minmax(0,1.3fr)]">
@@ -244,13 +203,6 @@ export function CollectionView({
       </Card>
 
       <SingleDocumentView documentApiPath={selectedDocumentApiPath} />
-
-
-      {!conventType && (
-        <div className="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-          Unbekannter Protokoll-Typ in der URL.
-        </div>
-      )}
     </main>
   )
 }
