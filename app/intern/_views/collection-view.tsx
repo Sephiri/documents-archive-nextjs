@@ -32,21 +32,19 @@ import {
 } from "@/components/ui/table"
 
 // 4. Eigene App-Komponenten / Views
+import {
+  filterDocuments,
+  getSemesterOptions,
+  getYearOptions,
+  type ActiveFilter,
+  type ParsedListDocument,
+} from "./document-filters"
 import { SingleDocumentView } from "./single-document-view"
 
 // 5. Eigene lib/types/utils
 import { getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { cn } from "@/lib/utils"
 import { type ListDocument } from "@/types/documents"
-
-type ParsedListDocument = Omit<ListDocument, "version_date"> & {
-  version_date: Date
-}
-
-type ActiveFilter =
-  | { kind: "semester"; value: string }
-  | { kind: "year"; value: string }
-  | null
 
 export function CollectionView({
   docType,
@@ -104,43 +102,17 @@ export function CollectionView({
     loadDocuments()
   }, [docType, conventType])
 
-  // FILTER
-  // useMemo: berechne die Optionen nur neu, wenn sich die Dokumente ändern 
-  // [...] spreade in Array, new Set keine Duplikate, filter(Boolean) entfernt undefined, sortiere alphabetisch
-  const semesterOptions = useMemo(() => {
-    return [
-      ...new Set(
-        documents
-          .map((document) => document.semester)
-          .filter((semester): semester is string => Boolean(semester))
-      ),
-    ].sort((a, b) => a.localeCompare(b, "de"))
-  }, [documents])
+  const semesterOptions = useMemo(
+    () => getSemesterOptions(documents),
+    [documents]
+  )
 
-  const yearOptions = useMemo(() => {
-    return [...new Set(documents.map((document) => String(document.version_date.getFullYear())))]
-      .sort((a, b) => Number(b) - Number(a))
-  }, [documents])
+  const yearOptions = useMemo(() => getYearOptions(documents), [documents])
 
-  const filteredDocuments = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLowerCase()
-
-    return documents.filter((document) => {
-      const matchesActiveFilter = !activeFilter
-        ? true
-        : activeFilter.kind === "semester"
-          ? document.semester === activeFilter.value
-          : String(document.version_date.getFullYear()) === activeFilter.value
-
-      const matchesSearch = normalizedSearch.length === 0
-        ? true
-        : getDocumentListTitle(document)
-          .toLowerCase()
-          .includes(normalizedSearch)
-
-      return matchesActiveFilter && matchesSearch
-    })
-  }, [documents, activeFilter, searchTerm])
+  const filteredDocuments = useMemo(
+    () => filterDocuments(documents, activeFilter, searchTerm),
+    [documents, activeFilter, searchTerm]
+  )
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Lade Dokumente...</p>
