@@ -22,7 +22,7 @@ type FetchedDetailedDocument = Omit<DetailedDocument, "version_date" | "uploaded
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
-export function SingleDocumentView({ documentId }: { documentId: number | null }) {
+export function SingleDocumentView({ documentId, docType }: { documentId: number | null; docType?: string }) {
   const [detailedDocument, setDetailedDocument] = useState<DetailedDocument | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
 
@@ -70,10 +70,16 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
       <div className="flex min-h-0 h-full flex-col gap-4">
         <Card className="flex min-h-0 flex-1 flex-col gap-0">
           <CardHeader>
-            <CardTitle>Kein Dokument ausgewählt</CardTitle>
+            <CardTitle>
+              {docType && docType !== "protokoll"
+                ? "Die Datei wurde nicht gefunden!"
+                : "Kein Dokument ausgewählt"}
+            </CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Wähle links ein Dokument aus, um Details zu sehen.
+            {docType && docType !== "protokoll"
+              ? "Die Datei liegt nicht in der Datenbank. Lade das Dokument hoch."
+              : "Wähle links ein Dokument aus, um Details zu sehen."}
           </CardContent>
         </Card>
       </div>
@@ -101,14 +107,19 @@ export function SingleDocumentView({ documentId }: { documentId: number | null }
 
 
   const documentTitle = getDocumentListTitle(detailedDocument)
-  const versionName = "Protokolldatum"
+  const versionName =
+    detailedDocument.doc_type === "protokoll"
+      ? "Protokolldatum"
+      : detailedDocument.doc_type === "fuxenfibel"
+        ? "Letzte Änderung"
+        : "Beschlossen am"
   const versionDate = formatDate(detailedDocument.version_date)
   const uploadDate = formatDate(detailedDocument.uploaded_at)
   const pdfPath = `/api/files/${documentId}`
 
 
   return (
-    <div className="flex min-h-0 flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <Card className="flex min-h-0 flex-1 flex-col gap-0">
         <CardHeader className="gap-4">
           <div className="flex flex-wrap items-center gap-3">

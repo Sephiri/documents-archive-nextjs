@@ -26,26 +26,26 @@ export function getDocTypeLabel(docType: string): string {
 }
 
 export function calcSemester(date: Date): string {
-    if (Number.isNaN(date.getTime())) {
-        return "UNKNOWN"
-    }
+  if (Number.isNaN(date.getTime())) {
+    return "UNKNOWN"
+  }
 
-    const year = date.getFullYear()
-    const month = date.getMonth() + 1 //fängt bei 0 an zu zählen
-    const yShort = year % 100
-    const formatTwoDigits = (value: number): string => String(value).padStart(2, "0") //verwandelt Zahl in einen String mit mindestens 2 digits
+  const year = date.getFullYear()
+  const month = date.getMonth() + 1 //fängt bei 0 an zu zählen
+  const yShort = year % 100
+  const formatTwoDigits = (value: number): string => String(value).padStart(2, "0") //verwandelt Zahl in einen String mit mindestens 2 digits
 
-    if (month >= 4 && month <= 9) {
-        return `SS${formatTwoDigits(yShort)}`
-    }
+  if (month >= 4 && month <= 9) {
+    return `SS${formatTwoDigits(yShort)}`
+  }
 
-    if (month <= 3) {
-        const prevYear = (year - 1) % 100
-        return `WS${formatTwoDigits(prevYear)}/${formatTwoDigits(yShort)}`
-    }
+  if (month <= 3) {
+    const prevYear = (year - 1) % 100
+    return `WS${formatTwoDigits(prevYear)}/${formatTwoDigits(yShort)}`
+  }
 
-    const nextYear = (year + 1) % 100
-    return `WS${formatTwoDigits(yShort)}/${formatTwoDigits(nextYear)}`
+  const nextYear = (year + 1) % 100
+  return `WS${formatTwoDigits(yShort)}/${formatTwoDigits(nextYear)}`
 }
 
 export function parseDateOnly(value: string): Date {
@@ -89,11 +89,16 @@ export function formatDate(date: Date): string {
 }
 
 export function getDocumentListTitle(entry: {
+  doc_type: string
   convent_number: number | null
   convent_type: string | null
   is_extraordinary: boolean | null
   version_date: Date
 }): string {
+  if (entry.doc_type !== "protokoll") {
+    return getDocTypeLabel(entry.doc_type)
+  }
+
   return [
     entry.convent_number ? `${entry.convent_number}.` : null,
     getConventTypeLabel(entry.convent_type, entry.is_extraordinary),
