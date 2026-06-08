@@ -111,6 +111,7 @@ export function SingleDocumentView({ documentApiPath }: { documentApiPath: strin
 
       try {
         setIsLoadingDetail(true)
+        setDetailedDocument(null)
 
         const response = await fetch(documentApiPath)
 
@@ -127,6 +128,9 @@ export function SingleDocumentView({ documentApiPath }: { documentApiPath: strin
         }
 
         setDetailedDocument(data.document as SingleDocumentData)
+      } catch (error) {
+        console.error(error)
+        setDetailedDocument(null)
       } finally {
         setIsLoadingDetail(false)
       }
