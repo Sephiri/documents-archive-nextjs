@@ -1,3 +1,4 @@
+import { jsonError } from "@/lib/api/route-helpers"
 import { toDateOnlyString } from "@/lib/format/document-labels"
 import { getDocumentById } from "@/lib/server/documents"
 
@@ -10,19 +11,13 @@ export async function GET(
     const documentId = Number(id)
 
     if (!Number.isInteger(documentId)) {
-      return Response.json(
-        { ok: false, error: "Ungültige Dokument-ID" },
-        { status: 400 }
-      )
+      return jsonError("Ungültige Dokument-ID", 400)
     }
 
     const document = await getDocumentById(documentId)
 
     if (!document) {
-      return Response.json(
-        { ok: false, error: "Dokument nicht gefunden" },
-        { status: 404 }
-      )
+      return jsonError("Dokument nicht gefunden", 404)
     }
 
     return Response.json({
@@ -37,9 +32,6 @@ export async function GET(
   } catch (error) {
     console.error("Failed to load document detail:", error)
 
-    return Response.json(
-      { ok: false, error: "Dokument konnte nicht geladen werden" },
-      { status: 500 }
-    )
+    return jsonError("Dokument konnte nicht geladen werden", 500)
   }
 }

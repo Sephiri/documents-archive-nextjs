@@ -1,3 +1,4 @@
+import { jsonError } from "@/lib/api/route-helpers"
 import { getFilteredDocuments } from "@/lib/server/documents"
 
 export async function GET(request: Request) {
@@ -11,10 +12,7 @@ export async function GET(request: Request) {
     const year = yearParam ? Number(yearParam) : undefined
 
     if (yearParam && !Number.isInteger(year)) {
-      return Response.json(
-        { ok: false, error: "Ungültiges Jahr" },
-        { status: 400 }
-      )
+      return jsonError("Ungültiges Jahr", 400)
     }
 
     const documents = await getFilteredDocuments({
@@ -30,12 +28,6 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Failed to load documents:", error)
 
-    return Response.json(
-      {
-        ok: false,
-        error: "Dokumente konnten nicht geladen werden",
-      },
-      { status: 500 }
-    )
+    return jsonError("Dokumente konnten nicht geladen werden", 500)
   }
 }
