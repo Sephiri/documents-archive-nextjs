@@ -114,6 +114,10 @@ export function CollectionView({
     [documents, activeFilter, searchTerm]
   )
 
+  const selectedDocumentApiPath = selectedDocumentId
+    ? `/api/documents/${selectedDocumentId}`
+    : null
+
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Lade Dokumente...</p>
   }
@@ -239,7 +243,7 @@ export function CollectionView({
         </CardContent>
       </Card>
 
-      <SingleDocumentView documentId={selectedDocumentId} />
+      <SingleDocumentView documentApiPath={selectedDocumentApiPath} />
 
 
       {!conventType && (
