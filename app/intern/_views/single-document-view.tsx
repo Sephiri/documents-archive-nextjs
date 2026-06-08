@@ -22,13 +22,13 @@ type FetchedDetailedDocument = Omit<DetailedDocument, "version_date" | "uploaded
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
-export function SingleDocumentView({ documentId, docType }: { documentId: number | null; docType?: string }) {
+export function SingleDocumentView({ documentApiPath }: { documentApiPath: string | null }) {
   const [detailedDocument, setDetailedDocument] = useState<DetailedDocument | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
 
   useEffect(() => {
     async function loadDocumentDetail() {
-      if (!documentId) {
+      if (!documentApiPath) {
         setDetailedDocument(null)
         return
       }
@@ -36,7 +36,7 @@ export function SingleDocumentView({ documentId, docType }: { documentId: number
       try {
         setIsLoadingDetail(true)
 
-        const response = await fetch(`/api/documents/${documentId}`)
+        const response = await fetch(documentApiPath)
 
         if (!response.ok) {
           setDetailedDocument(null)
@@ -63,23 +63,17 @@ export function SingleDocumentView({ documentId, docType }: { documentId: number
     }
 
     loadDocumentDetail()
-  }, [documentId])
+  }, [documentApiPath])
 
-  if (!documentId) {
+  if (!documentApiPath) {
     return (
       <div className="flex min-h-0 h-full flex-col gap-4">
         <Card className="flex min-h-0 flex-1 flex-col gap-0">
           <CardHeader>
-            <CardTitle>
-              {docType && docType !== "protokoll"
-                ? "Die Datei wurde nicht gefunden!"
-                : "Kein Dokument ausgewählt"}
-            </CardTitle>
+            <CardTitle>Kein Dokument ausgewählt</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            {docType && docType !== "protokoll"
-              ? "Die Datei liegt nicht in der Datenbank. Lade das Dokument hoch."
-              : "Wähle links ein Dokument aus, um Details zu sehen."}
+            Wähle links ein Dokument aus, um Details zu sehen.
           </CardContent>
         </Card>
       </div>
@@ -115,7 +109,7 @@ export function SingleDocumentView({ documentId, docType }: { documentId: number
         : "Beschlossen am"
   const versionDate = formatDate(detailedDocument.version_date)
   const uploadDate = formatDate(detailedDocument.uploaded_at)
-  const pdfPath = `/api/files/${documentId}`
+  const pdfPath = `/api/files/${detailedDocument.id}`
 
 
   return (
