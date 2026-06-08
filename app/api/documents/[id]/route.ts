@@ -1,4 +1,4 @@
-import { jsonError, parseIntegerParam } from "@/lib/api/route-helpers"
+import { jsonError } from "@/lib/api/route-helpers"
 import { toDateOnlyString } from "@/lib/format/document-labels"
 import { getDocumentById } from "@/lib/server/documents"
 
@@ -8,9 +8,9 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params
-    const documentId = parseIntegerParam(id)
+    const documentId = Number(id)
 
-    if (documentId === null) {
+    if (!Number.isInteger(documentId)) {
       return jsonError("Ungültige Dokument-ID", 400)
     }
 
