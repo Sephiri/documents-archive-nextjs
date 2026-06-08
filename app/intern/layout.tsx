@@ -124,10 +124,6 @@ export default function InternLayout({ children }: { children: React.ReactNode }
   const breadcrumb = getBreadcrumb(pathname)
   const [pendingUrl, setPendingUrl] = React.useState<string | null>(null)
 
-  React.useEffect(() => {
-    setPendingUrl(null)
-  }, [pathname])
-
   return (
     <SidebarProvider>
       <Sidebar>
