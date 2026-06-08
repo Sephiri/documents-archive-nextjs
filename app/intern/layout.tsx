@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { Separator } from '@/components/ui/separator';
-import { RiArrowRightSLine } from "@remixicon/react"
+import { RiArrowRightSLine, RiLoader4Line } from "@remixicon/react"
 import {
   Sidebar,
   SidebarContent,
@@ -122,6 +122,11 @@ function getBreadcrumb(pathname: string) {
 export default function InternLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const breadcrumb = getBreadcrumb(pathname)
+  const [pendingUrl, setPendingUrl] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    setPendingUrl(null)
+  }, [pathname])
 
   return (
     <SidebarProvider>
@@ -168,23 +173,37 @@ export default function InternLayout({ children }: { children: React.ReactNode }
                     </div>
 
                     <SidebarMenuSub>
-                      {item.items.map((subItem) => (
-                        <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton
-                            asChild
-                            isActive={pathname === subItem.url}
-                          >
-                            <Link href={subItem.url}>
-                              <span className="inline-flex items-center gap-0.5">
-                                {pathname === subItem.url && (
-                                  <RiArrowRightSLine className="h-3 w-3 text-muted-foreground" />
-                                )}
-                                <span>{subItem.title}</span>
-                              </span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      ))}
+                      {item.items.map((subItem) => {
+                        const isActive = pathname === subItem.url
+                        const isPending = pendingUrl === subItem.url && !isActive
+
+                        return (
+                          <SidebarMenuSubItem key={subItem.title}>
+                            <SidebarMenuSubButton
+                              asChild
+                              isActive={isActive}
+                            >
+                              <Link
+                                href={subItem.url}
+                                onClick={() => {
+                                  if (!isActive) {
+                                    setPendingUrl(subItem.url)
+                                  }
+                                }}
+                              >
+                                <span className="inline-flex items-center gap-0.5">
+                                  {isPending ? (
+                                    <RiLoader4Line className="h-3 w-3 animate-spin text-muted-foreground" />
+                                  ) : isActive ? (
+                                    <RiArrowRightSLine className="h-3 w-3 text-muted-foreground" />
+                                  ) : null}
+                                  <span>{subItem.title}</span>
+                                </span>
+                              </Link>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        )
+                      })}
                     </SidebarMenuSub>
                   </SidebarMenuItem>
                 )
