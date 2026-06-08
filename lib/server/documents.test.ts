@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { db } from "@/lib/server/db"
-import {
-  getDocumentById,
-  getFilteredDocuments,
-  getSingleDocumentByDocType,
-} from "./documents"
+vi.mock("server-only", () => ({}))
 
 vi.mock("next/cache", () => ({
   unstable_cache: (callback: unknown) => callback,
@@ -16,6 +11,13 @@ vi.mock("@/lib/server/db", () => ({
     query: vi.fn(),
   },
 }))
+
+import { db } from "@/lib/server/db"
+import {
+  getDocumentById,
+  getFilteredDocuments,
+  getSingleDocumentByDocType,
+} from "./documents"
 
 const mockedQuery = vi.mocked(db.query)
 
