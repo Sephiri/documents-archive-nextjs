@@ -77,9 +77,13 @@ export function CollectionView({
     [documents, activeFilter, searchTerm]
   )
 
-  const selectedDocumentApiPath = selectedDocumentId
-    ? `/api/documents/${selectedDocumentId}`
-    : null
+  const selectedDocument = useMemo(
+    () =>
+      selectedDocumentId
+        ? initialDocuments.find((document) => document.id === selectedDocumentId) ?? null
+        : null,
+    [initialDocuments, selectedDocumentId]
+  )
 
   return (
     <main className="grid h-full gap-4 xl:grid-cols-[minmax(360px,1fr)_minmax(0,1.3fr)]">
@@ -202,7 +206,7 @@ export function CollectionView({
         </CardContent>
       </Card>
 
-      <SingleDocumentView documentApiPath={selectedDocumentApiPath} />
+      <SingleDocumentView document={selectedDocument} />
     </main>
   )
 }
