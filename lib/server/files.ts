@@ -28,25 +28,6 @@ export function getSafeArchivePath(archivePath: string): string {
   return fullPath
 }
 
-//TODO: get upload_date 
-
-
-export async function getFileSizeBytes(
-  archivePath: string | null
-): Promise<number | null> {
-  if (!archivePath) return null
-
-  try {
-    const fullPath = getSafeArchivePath(archivePath)
-    const stats = await fs.stat(fullPath)
-
-    return stats.size
-  } catch (error) {
-    console.error("fs.stat failed:", { archivePath, error })
-    return null
-  }
-}
-
 export async function readArchiveFile(archivePath: string): Promise<Buffer> {
   const fullPath = getSafeArchivePath(archivePath)
 
