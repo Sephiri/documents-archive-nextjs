@@ -35,3 +35,11 @@ export type DocumentFilters = {
 }
 
 export type DetailedDocument = Omit<Document, "hash" | "metadata">
+
+export type SingleDocumentData = Omit<
+  DetailedDocument,
+  "version_date" | "uploaded_at"
+> & {
+  version_date: DateOnlyString
+  uploaded_at: DateOnlyString
+}

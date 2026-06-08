@@ -8,6 +8,7 @@ import {
   type DetailedDocument,
   type DocumentFilters,
   type ListDocument,
+  type SingleDocumentData,
 } from "@/types/documents"
 
 // gefilterte Dokumente für CollectionView
@@ -92,15 +93,15 @@ export async function getDocumentById(id: number): Promise<DetailedDocument | nu
 }
 
 // single-document-view für Statuten
-export async function getSingleDocumentByDocType(docType: string): Promise<DetailedDocument | null> {
-  const result = await db.query<DetailedDocument>(
+export async function getSingleDocumentByDocType(docType: string): Promise<SingleDocumentData | null> {
+  const result = await db.query<SingleDocumentData>(
     `
     SELECT
       id,
       doc_type,
       convent_type,
-      version_date,
-      uploaded_at,
+      version_date::date::text AS version_date,
+      uploaded_at::date::text AS uploaded_at,
       archive_path,
       convent_number,
       is_extraordinary,
@@ -117,7 +118,7 @@ export async function getSingleDocumentByDocType(docType: string): Promise<Detai
 
 export const getCachedSingleDocumentByDocType = unstable_cache(
   async (docType: string) => getSingleDocumentByDocType(docType),
-  ["single-document-by-doc-type"],
+  ["single-document-by-doc-type-date-only"],
   {
     revalidate: 86400,
     tags: ["statuten-documents"],

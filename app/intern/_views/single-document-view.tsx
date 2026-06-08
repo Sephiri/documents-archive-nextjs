@@ -11,15 +11,7 @@ import { RiFilePdf2Line } from "@remixicon/react"
 
 import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
-import { type DateOnlyString, type DetailedDocument } from "@/types/documents"
-
-export type SingleDocumentData = Omit<
-  DetailedDocument,
-  "version_date" | "uploaded_at"
-> & {
-  version_date: DateOnlyString
-  uploaded_at: DateOnlyString
-}
+import { type DetailedDocument, type SingleDocumentData } from "@/types/documents"
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
