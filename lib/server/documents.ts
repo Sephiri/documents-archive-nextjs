@@ -118,7 +118,7 @@ export async function getSingleDocumentByDocType(docType: string): Promise<Singl
 
 export const getCachedSingleDocumentByDocType = unstable_cache(
   async (docType: string) => getSingleDocumentByDocType(docType),
-  ["single-document-by-doc-type"],
+  ["single-document-by-doc-type-date-only"],
   {
     revalidate: 86400,
     tags: ["statuten-documents"],
