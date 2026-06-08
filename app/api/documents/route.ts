@@ -1,4 +1,4 @@
-import { jsonError, parseIntegerParam } from "@/lib/api/route-helpers"
+import { jsonError } from "@/lib/api/route-helpers"
 import { getFilteredDocuments } from "@/lib/server/documents"
 
 export async function GET(request: Request) {
@@ -9,9 +9,9 @@ export async function GET(request: Request) {
     const conventType = searchParams.get("convent_type") ?? undefined
 
     const yearParam = searchParams.get("year")
-    const year = yearParam ? parseIntegerParam(yearParam) : undefined
+    const year = yearParam ? Number(yearParam) : undefined
 
-    if (year === null) {
+    if (yearParam && !Number.isInteger(year)) {
       return jsonError("Ungültiges Jahr", 400)
     }
 
