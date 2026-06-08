@@ -1,5 +1,5 @@
 import { toDateOnlyString } from "@/lib/format/document-labels"
-import { getSingleDocumentByDocType } from "@/lib/server/documents"
+import { getCachedSingleDocumentByDocType } from "@/lib/server/documents"
 import {
   SingleDocumentEmptyState,
   SingleDocumentPanel,
@@ -12,7 +12,7 @@ export default async function Page({
   params: Promise<{ document: string }>
 }) {
   const { document } = await params
-  const detailedDocument = await getSingleDocumentByDocType(document)
+  const detailedDocument = await getCachedSingleDocumentByDocType(document)
 
   if (!detailedDocument) {
     return (
