@@ -4,17 +4,17 @@ import {
   filterDocuments,
   getSemesterOptions,
   getYearOptions,
-  type ParsedListDocument,
 } from "./document-filters"
+import { type ListDocument } from "@/types/documents"
 
-const documents: ParsedListDocument[] = [
+const documents: ListDocument[] = [
   {
     id: 1,
     doc_type: "protokoll",
     convent_type: "av",
     is_extraordinary: false,
     convent_number: 1,
-    version_date: new Date(2026, 5, 6),
+    version_date: "2026-06-06",
     uploaded_at: "2026-06-07",
     archive_path: "protokolle/av-1.pdf",
     file_size_bytes: 1234,
@@ -26,7 +26,7 @@ const documents: ParsedListDocument[] = [
     convent_type: "cc",
     is_extraordinary: true,
     convent_number: 2,
-    version_date: new Date(2027, 0, 10),
+    version_date: "2027-01-10",
     uploaded_at: "2027-01-11",
     archive_path: "protokolle/cc-2.pdf",
     file_size_bytes: 2345,

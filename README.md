@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Documents Archive
 
-## Getting Started
+Internal document archive for Protokolle and Statuten. Members can browse Sitzungsprotokolle (AV, AC, DaC, CC) and Vereinsdokumente (Satzung, Vereinsordnung, Beschlussbuch, Fuxenfibel) and view them as PDFs directly in the browser.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Frontend
+
+| Technology | Description |
+|---|---|
+| [Next.js 16](https://nextjs.org) | React framework with App Router and Server Components |
+| [React 19](https://react.dev) | UI library |
+| [TypeScript](https://www.typescriptlang.org) | Type-safe development |
+| [Tailwind CSS v4](https://tailwindcss.com) | Utility-first CSS framework |
+| [shadcn/ui](https://ui.shadcn.com) | Component library (style: `radix-vega`, base color: Zinc) |
+| [Radix UI](https://www.radix-ui.com) | Primitive, accessible UI components |
+| [Remix Icons](https://remixicon.com) | Icon library (`@remixicon/react`) |
+| `class-variance-authority` | Variant management for components |
+| `tailwind-merge` | Conflict-free merging of Tailwind classes |
+| `tw-animate-css` | CSS animations for Tailwind |
+
+**shadcn/ui components:** `Button`, `Badge`, `Breadcrumb`, `Card`, `DropdownMenu`, `Field`, `Input`, `Label`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Table`, `Tooltip`
+
+### Backend
+
+| Technology | Description |
+|---|---|
+| Next.js API Routes | Server-side endpoints in the App Router (`/api/files/[id]`) |
+| [PostgreSQL](https://www.postgresql.org) | Database for document metadata (`pg`) |
+| `server-only` | Prevents accidental import of server code on the client |
+
+### Testing & Tooling
+
+| Technology | Description |
+|---|---|
+| [Vitest](https://vitest.dev) | Unit testing framework |
+| [ESLint](https://eslint.org) | Linting with `eslint-config-next` |
+
+## UI Layout
+
+The app uses a collapsible sidebar navigation with a content area on the right.
+
+**Protokolle view** (sidebar + list + PDF viewer):
+
+```
+┌────────────────────┬─────────────────────────────┬──────────────────────────────┐
+│ Hauptmenü          │ Protokoll-Liste             │ PDF-Viewer                   │
+│                    │                             │                              │
+│ Protokolle         │ AC-Protokolle               │ 2. AC 14.11.2023.pdf         │
+│   AV-Protokolle    │ [Suche...]                  │                              │
+│ > AC-Protokolle    │ [Jahr ▼] [Semester ▼]       │ ┌──────────────────────────┐ │
+│   DaC-Protokolle   │                             │ │                          │ │
+│   CC-Protokolle    │ 1. AC 02.11.2020            │ │        PDF               │ │
+│                    │ 2. AC 16.11.2020            │ │                          │ │
+│ Statuten           │ 3. AC 30.11.2020            │ └──────────────────────────┘ │
+│   Satzung          │ ...                         │                              │
+└────────────────────┴─────────────────────────────┴──────────────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Statuten view** (sidebar + PDF viewer):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+┌────────────────────┬──────────────────────────────────────────────┐
+│ Hauptmenü          │ PDF-Viewer                                   │
+│                    │                                              │
+│ Protokolle         │ Satzung                                      │
+│   AV-Protokolle    │ ┌──────────────────────────────────────────┐ │
+│   AC-Protokolle    │ │                                          │ │
+│   DaC-Protokolle   │ │                 PDF                      │ │
+│   CC-Protokolle    │ │                                          │ │
+│                    │ └──────────────────────────────────────────┘ │
+│ Statuten           │                                              │
+│ > Satzung          │                                              │
+│   Vereinsordnung   │                                              │
+│   Beschlussbuch    │                                              │
+│   Fuxenfibel       │                                              │
+└────────────────────┴──────────────────────────────────────────────┘
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```
+├── app/
+│   ├── api/files/[id]/          # API route: fetch a PDF file by ID
+│   ├── intern/                  # Internal area (authenticated route)
+│   │   ├── protokolle/[type]/   # Protokolle pages (av, ac, dac, cc)
+│   │   └── statuten/[document]/  # Statuten pages
+│   └── layout.tsx               # Root layout
+├── components/
+│   └── ui/                      # shadcn/ui components
+├── hooks/                       # React hooks (e.g. use-mobile)
+├── lib/                         # Server utilities, format helpers, API helpers
+├── types/                       # TypeScript type definitions
+└── public/                      # Static assets (Wappen, SVGs)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Local Development
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The app will be available at [http://localhost:3000](http://localhost:3000).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run test   # Run tests
+npm run lint   # Run linter
+```
