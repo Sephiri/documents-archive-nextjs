@@ -1,46 +1,46 @@
 # Documents Archive
 
-Internes Dokumentenarchiv für Protokolle und Statuten. Die Anwendung ermöglicht es Mitgliedern, Sitzungsprotokolle (AV, AC, DaC, CC) sowie Vereinsdokumente (Satzung, Vereinsordnung, Beschlussbuch, Fuxenfibel) direkt im Browser als PDF einzusehen.
+Internal document archive for Protokolle and Statuten. Members can browse Sitzungsprotokolle (AV, AC, DaC, CC) and Vereinsdokumente (Satzung, Vereinsordnung, Beschlussbuch, Fuxenfibel) and view them as PDFs directly in the browser.
 
-## Techstack
+## Tech Stack
 
 ### Frontend
 
-| Technologie | Beschreibung |
+| Technology | Description |
 |---|---|
-| [Next.js 16](https://nextjs.org) | React-Framework mit App Router und Server Components |
-| [React 19](https://react.dev) | UI-Bibliothek |
-| [TypeScript](https://www.typescriptlang.org) | Typsichere Entwicklung |
-| [Tailwind CSS v4](https://tailwindcss.com) | Utility-first CSS-Framework |
-| [shadcn/ui](https://ui.shadcn.com) | Komponentenbibliothek (Style: `radix-vega`, Basisfarbe: Zinc) |
-| [Radix UI](https://www.radix-ui.com) | Primitive, zugängliche UI-Komponenten |
-| [Remix Icons](https://remixicon.com) | Icon-Bibliothek (`@remixicon/react`) |
-| `class-variance-authority` | Varianten-Management für Komponenten |
-| `tailwind-merge` | Konfliktfreies Zusammenführen von Tailwind-Klassen |
-| `tw-animate-css` | CSS-Animationen für Tailwind |
+| [Next.js 16](https://nextjs.org) | React framework with App Router and Server Components |
+| [React 19](https://react.dev) | UI library |
+| [TypeScript](https://www.typescriptlang.org) | Type-safe development |
+| [Tailwind CSS v4](https://tailwindcss.com) | Utility-first CSS framework |
+| [shadcn/ui](https://ui.shadcn.com) | Component library (style: `radix-vega`, base color: Zinc) |
+| [Radix UI](https://www.radix-ui.com) | Primitive, accessible UI components |
+| [Remix Icons](https://remixicon.com) | Icon library (`@remixicon/react`) |
+| `class-variance-authority` | Variant management for components |
+| `tailwind-merge` | Conflict-free merging of Tailwind classes |
+| `tw-animate-css` | CSS animations for Tailwind |
 
-**shadcn/ui Komponenten:** `Button`, `Badge`, `Breadcrumb`, `Card`, `DropdownMenu`, `Field`, `Input`, `Label`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Table`, `Tooltip`
+**shadcn/ui components:** `Button`, `Badge`, `Breadcrumb`, `Card`, `DropdownMenu`, `Field`, `Input`, `Label`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Table`, `Tooltip`
 
 ### Backend
 
-| Technologie | Beschreibung |
+| Technology | Description |
 |---|---|
-| Next.js API Routes | Serverseitige Endpunkte im App Router (`/api/files/[id]`) |
-| [PostgreSQL](https://www.postgresql.org) | Datenbank für Dokumentmetadaten (`pg`) |
-| `server-only` | Verhindert versehentliches Importieren von Servercode im Client |
+| Next.js API Routes | Server-side endpoints in the App Router (`/api/files/[id]`) |
+| [PostgreSQL](https://www.postgresql.org) | Database for document metadata (`pg`) |
+| `server-only` | Prevents accidental import of server code on the client |
 
 ### Testing & Tooling
 
-| Technologie | Beschreibung |
+| Technology | Description |
 |---|---|
-| [Vitest](https://vitest.dev) | Unit-Test-Framework |
-| [ESLint](https://eslint.org) | Linting mit `eslint-config-next` |
+| [Vitest](https://vitest.dev) | Unit testing framework |
+| [ESLint](https://eslint.org) | Linting with `eslint-config-next` |
 
-## UI-Layout
+## UI Layout
 
-Die Anwendung nutzt ein dreispaltiges Layout mit einer kollabierenden Sidebar-Navigation.
+The app uses a collapsible sidebar navigation with a content area on the right.
 
-**Protokoll-Ansicht** (Sidebar + Liste + PDF-Viewer):
+**Protokolle view** (sidebar + list + PDF viewer):
 
 ```
 ┌────────────────────┬─────────────────────────────┬──────────────────────────────┐
@@ -57,7 +57,7 @@ Die Anwendung nutzt ein dreispaltiges Layout mit einer kollabierenden Sidebar-Na
 └────────────────────┴─────────────────────────────┴──────────────────────────────┘
 ```
 
-**Statuten-Ansicht** (Sidebar + PDF-Viewer):
+**Statuten view** (sidebar + PDF viewer):
 
 ```
 ┌────────────────────┬──────────────────────────────────────────────┐
@@ -77,33 +77,33 @@ Die Anwendung nutzt ein dreispaltiges Layout mit einer kollabierenden Sidebar-Na
 └────────────────────┴──────────────────────────────────────────────┘
 ```
 
-## Projektstruktur
+## Project Structure
 
 ```
 ├── app/
-│   ├── api/files/[id]/     # API-Route: PDF-Datei nach ID abrufen
-│   ├── intern/             # Interner Bereich (geschützte Route)
-│   │   ├── protokolle/[type]/  # Protokoll-Seiten (av, ac, dac, cc)
-│   │   └── statuten/[document]/  # Statuten-Seiten
-│   └── layout.tsx          # Root-Layout
+│   ├── api/files/[id]/          # API route: fetch a PDF file by ID
+│   ├── intern/                  # Internal area (authenticated route)
+│   │   ├── protokolle/[type]/   # Protokolle pages (av, ac, dac, cc)
+│   │   └── statuten/[document]/  # Statuten pages
+│   └── layout.tsx               # Root layout
 ├── components/
-│   └── ui/                 # shadcn/ui Komponenten
-├── hooks/                  # React-Hooks (z. B. use-mobile)
-├── lib/                    # Server-Utilities, Format-Helpers, API-Helpers
-├── types/                  # TypeScript-Typdefinitionen
-└── public/                 # Statische Assets (Wappen, SVGs)
+│   └── ui/                      # shadcn/ui components
+├── hooks/                       # React hooks (e.g. use-mobile)
+├── lib/                         # Server utilities, format helpers, API helpers
+├── types/                       # TypeScript type definitions
+└── public/                      # Static assets (Wappen, SVGs)
 ```
 
-## Lokale Entwicklung
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Die App läuft anschließend unter [http://localhost:3000](http://localhost:3000).
+The app will be available at [http://localhost:3000](http://localhost:3000).
 
 ```bash
-npm run test   # Tests ausführen
-npm run lint   # Linting
+npm run test   # Run tests
+npm run lint   # Run linter
 ```
