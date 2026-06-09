@@ -9,7 +9,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { RiFilePdf2Line } from "@remixicon/react"
 
-import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
+import { calcSemester, formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
 import { type DetailedDocument, type SingleDocumentData } from "@/types/documents"
 
@@ -49,15 +49,16 @@ export function SingleDocumentPanel({ document }: { document: SingleDocumentData
 
   const fileSize = formatFileSize(document.file_size_bytes)
   const documentTitle = getDocumentListTitle(documentWithDates)
-  const versionName =
-    document.doc_type === "protokoll"
-      ? "Protokolldatum"
-      : document.doc_type === "fuxenfibel"
-        ? "Letzte Änderung"
-        : "Beschlossen am"
-  const versionDate = formatDate(versionDateValue)
   const uploadDate = formatDate(uploadDateValue)
   const pdfPath = `/api/files/${document.id}`
+
+  const versionInfo = document.doc_type !== "protokoll"
+    ? (() => {
+        const label = document.doc_type === "fuxenfibel" ? "Letzte Änderung" : "Beschlossen am"
+        const semester = calcSemester(versionDateValue)
+        return `${label}: ${formatDate(versionDateValue)} im ${semester} · `
+      })()
+    : ""
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
@@ -70,7 +71,7 @@ export function SingleDocumentPanel({ document }: { document: SingleDocumentData
             <div className="min-w-0 flex-1">
               <CardTitle className="mb-0.5 truncate">{documentTitle}</CardTitle>
               <div className="text-sm text-muted-foreground">
-                {`Zugriffsstatus: ${DEFAULT_ACCESS_RIGHT} · ${versionName}: ${versionDate} · Hochgeladen: ${uploadDate} · Größe: ${fileSize}`}
+                {`Zugriffsstatus: ${DEFAULT_ACCESS_RIGHT} · ${versionInfo}Hochgeladen: ${uploadDate} · Größe: ${fileSize}`}
               </div>
             </div>
           </div>
