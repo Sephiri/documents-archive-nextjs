@@ -9,9 +9,9 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { RiFilePdf2Line } from "@remixicon/react"
 
-import { formatDate, getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
+import { formatDate, getDocumentListTitle } from "@/lib/format/document-labels"
 import { formatFileSize } from "@/lib/format/file-format"
-import { type DetailedDocument, type SingleDocumentData } from "@/types/documents"
+import { type SingleDocumentData } from "@/types/documents"
 
 const DEFAULT_ACCESS_RIGHT = "Alle Mitglieder"
 
@@ -39,24 +39,16 @@ export function SingleDocumentEmptyState({
 }
 
 export function SingleDocumentPanel({ document }: { document: SingleDocumentData }) {
-  const versionDateValue = parseDateOnly(document.version_date)
-  const uploadDateValue = parseDateOnly(document.uploaded_at)
-  const documentWithDates: DetailedDocument = {
-    ...document,
-    version_date: versionDateValue,
-    uploaded_at: uploadDateValue,
-  }
-
   const fileSize = formatFileSize(document.file_size_bytes)
-  const documentTitle = getDocumentListTitle(documentWithDates)
+  const documentTitle = getDocumentListTitle(document)
   const versionName =
     document.doc_type === "protokoll"
       ? "Protokolldatum"
       : document.doc_type === "fuxenfibel"
         ? "Letzte Änderung"
         : "Beschlossen am"
-  const versionDate = formatDate(versionDateValue)
-  const uploadDate = formatDate(uploadDateValue)
+  const versionDate = formatDate(document.version_date)
+  const uploadDate = formatDate(document.uploaded_at)
   const pdfPath = `/api/files/${document.id}`
 
   return (

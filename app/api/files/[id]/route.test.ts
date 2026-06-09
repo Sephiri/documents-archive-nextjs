@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getDocumentById } from "@/lib/server/documents"
 import { readArchiveFile } from "@/lib/server/files"
-import { type DetailedDocument } from "@/types/documents"
+import { type SingleDocumentData } from "@/types/documents"
 import { GET } from "./route"
 
 vi.mock("@/lib/server/documents", () => ({
@@ -20,12 +20,12 @@ function createContext(id: string) {
   return { params: Promise.resolve({ id }) }
 }
 
-const document: DetailedDocument = {
+const document: SingleDocumentData = {
   id: 1,
   doc_type: "protokoll",
   convent_type: "av",
-  version_date: new Date(2026, 5, 6),
-  uploaded_at: new Date(2026, 5, 7),
+  version_date: "2026-06-06",
+  uploaded_at: "2026-06-07",
   archive_path: "demo.pdf",
   convent_number: 1,
   is_extraordinary: false,

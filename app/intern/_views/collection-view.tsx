@@ -41,7 +41,7 @@ import {
 import { SingleDocumentView } from "./single-document-view"
 
 // 5. Eigene lib/types/utils
-import { getDocumentListTitle, parseDateOnly } from "@/lib/format/document-labels"
+import { getDocumentListTitle } from "@/lib/format/document-labels"
 import { cn } from "@/lib/utils"
 import { type ListDocument } from "@/types/documents"
 
@@ -56,25 +56,16 @@ export function CollectionView({
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>(null)
   const [searchTerm, setSearchTerm] = useState("")
 
-  const documents = useMemo(
-    () =>
-      initialDocuments.map((document) => ({
-        ...document,
-        version_date: parseDateOnly(document.version_date),
-      })),
+  const semesterOptions = useMemo(
+    () => getSemesterOptions(initialDocuments),
     [initialDocuments]
   )
 
-  const semesterOptions = useMemo(
-    () => getSemesterOptions(documents),
-    [documents]
-  )
-
-  const yearOptions = useMemo(() => getYearOptions(documents), [documents])
+  const yearOptions = useMemo(() => getYearOptions(initialDocuments), [initialDocuments])
 
   const filteredDocuments = useMemo(
-    () => filterDocuments(documents, activeFilter, searchTerm),
-    [documents, activeFilter, searchTerm]
+    () => filterDocuments(initialDocuments, activeFilter, searchTerm),
+    [initialDocuments, activeFilter, searchTerm]
   )
 
   const selectedDocument = useMemo(
