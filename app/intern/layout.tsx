@@ -7,6 +7,12 @@ import Link from "next/link"
 import { Separator } from '@/components/ui/separator';
 import { RiArrowRightSLine, RiLoader4Line } from "@remixicon/react"
 import {
+  protocolTypeLabels,
+  statuteTypeLabels,
+  type ProtocolType,
+  type StatuteType,
+} from "@/lib/format/document-labels"
+import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -31,92 +37,41 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
-const data = {
-  navMain: [
-    {
-      title: "Protokolle", 
-      url: "",
-      items: [
-        {
-          title: "AV-Protokolle",
-          url: "/intern/protokolle/av",
-        },
-        {
-          title: "AC-Protokolle",
-          url: "/intern/protokolle/ac",
-        },
-        {
-          title: "DaC-Protokolle",
-          url: "/intern/protokolle/dac",
-        },
-        {
-          title: "CC-Protokolle",
-          url: "/intern/protokolle/cc",
-        },
-      ],
-    },
-    {
-      title: "Statuten",
-      url: "",
-      items: [
-        {
-          title: "Satzung",
-          url: "/intern/statuten/satzung",
-        },
-        {
-          title: "Vereinsordnung (VO)",
-          url: "/intern/statuten/vereinsordnung",
-        },
-        {
-          title: "Beschlussbuch",
-          url: "/intern/statuten/beschlussbuch",
-        },
-        {
-          title: "Fuxenfibel",
-          url: "/intern/statuten/fuxenfibel",
-        },
-      ],
-    }
-  ],
-}
+const navMain = [
+  {
+    title: "Protokolle",
+    items: Object.entries(protocolTypeLabels).map(([type, title]) => ({
+      title,
+      url: `/intern/protokolle/${type}`,
+    })),
+  },
+  {
+    title: "Statuten",
+    items: Object.entries(statuteTypeLabels).map(([slug, title]) => ({
+      title,
+      url: `/intern/statuten/${slug}`,
+    })),
+  },
+]
 
 function getBreadcrumb(pathname: string) {
   if (pathname.startsWith("/intern/protokolle")) {
     const type = pathname.split("/")[3]
-
-    const titles: Record<string, string> = {
-      av: "AV-Protokolle",
-      ac: "AC-Protokolle",
-      dac: "DaC-Protokolle",
-      cc: "CC-Protokolle",
-    }
-
     return {
       main: "Protokolle",
-      current: titles[type] ?? "Protokolle",
+      current: protocolTypeLabels[type as ProtocolType] ?? "Protokolle",
     }
   }
 
   if (pathname.startsWith("/intern/statuten")) {
     const slug = pathname.split("/")[3]
-
-    const titles: Record<string, string> = {
-      satzung: "Satzung",
-      vereinsordnung: "Vereinsordnung (VO)",
-      beschlussbuch: "Beschlussbuch",
-      fuxenfibel: "Fuxenfibel",
-    }
-
     return {
       main: "Statuten",
-      current: titles[slug] ?? "Statuten",
+      current: statuteTypeLabels[slug as StatuteType] ?? "Statuten",
     }
   }
 
-  return {
-    main: "Intern",
-    current: "Übersicht",
-  }
+  return { main: "Intern", current: "Übersicht" }
 }
 
 export default function InternLayout({ children }: { children: React.ReactNode }) {
@@ -155,7 +110,7 @@ export default function InternLayout({ children }: { children: React.ReactNode }
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              {data.navMain.map((item) => {
+              {navMain.map((item) => {
                 const isGroupActive = item.items.some((subItem) => pathname === subItem.url)
 
                 return (
