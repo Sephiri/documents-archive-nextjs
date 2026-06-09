@@ -110,13 +110,13 @@ describe("document server queries", () => {
   })
 
   describe("getDocumentById", () => {
-    it("returns the first matching document", async () => {
+    it("returns the first matching document with date-only strings", async () => {
       const document = {
         id: 1,
         doc_type: "protokoll",
         convent_type: "av",
-        version_date: new Date(2026, 5, 6),
-        uploaded_at: new Date(2026, 5, 7),
+        version_date: "2026-06-06",
+        uploaded_at: "2026-06-07",
         archive_path: "protokolle/av-1.pdf",
         convent_number: 1,
         is_extraordinary: false,
@@ -127,6 +127,12 @@ describe("document server queries", () => {
 
       await expect(getDocumentById(1)).resolves.toEqual(document)
       expect(mockedQuery).toHaveBeenCalledWith(expect.stringContaining("WHERE id = $1"), [1])
+      expect(mockedQuery.mock.calls[0][0]).toContain(
+        "version_date::date::text AS version_date"
+      )
+      expect(mockedQuery.mock.calls[0][0]).toContain(
+        "uploaded_at::date::text AS uploaded_at"
+      )
     })
 
     it("returns null when no document exists", async () => {
