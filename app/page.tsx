@@ -17,34 +17,48 @@ import {
 } from "@/components/ui/field"
 import { Separator } from '@/components/ui/separator';
 
+type LoginForm = {
+  email: string
+  password: string
+  passwordTouched: boolean
+}
+
+type RegisterForm = {
+  email: string
+  emailTouched: boolean
+  password: string
+  passwordTouched: boolean
+  passwordConfirm: string
+  passwordConfirmTouched: boolean
+}
+
 export default function Home() {
-  const [mode, setMode] = useState('login');
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [loginPasswordTouched, setLoginPasswordTouched] = useState(false);
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [login, setLogin] = useState<LoginForm>({ email: '', password: '', passwordTouched: false });
+  const [register, setRegister] = useState<RegisterForm>({
+    email: '',
+    emailTouched: false,
+    password: '',
+    passwordTouched: false,
+    passwordConfirm: '',
+    passwordConfirmTouched: false,
+  });
 
-  const [registerEmail, setRegisterEmail] = useState('');
-  const [registerEmailTouched, setRegisterEmailTouched] = useState(false);
-  const [registerPassword, setRegisterPassword] = useState('');
-  const [registerPasswordTouched, setRegisterPasswordTouched] = useState(false);
-  const [registerPasswordConfirm, setRegisterPasswordConfirm] = useState('');
-  const [registerPasswordConfirmTouched, setRegisterPasswordConfirmTouched] = useState(false);
+  const isLoginPasswordValid = login.password.length > 0;
+  const showLoginPasswordError = login.passwordTouched && !isLoginPasswordValid;
 
-  const isLoginPasswordValid = loginPassword.length > 0;
-  const showLoginPasswordError = loginPasswordTouched && !isLoginPasswordValid;
-
-  const isRegisterEmailValid = /\S+@\S+\.\S+/.test(registerEmail);
-  const isRegisterPasswordValid = /^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/.test(registerPassword);
+  const isRegisterEmailValid = /\S+@\S+\.\S+/.test(register.email);
+  const isRegisterPasswordValid = /^(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/.test(register.password);
   const isRegisterPasswordConfirmValid =
-    registerPasswordConfirm.length > 0 && registerPasswordConfirm === registerPassword;
+    register.passwordConfirm.length > 0 && register.passwordConfirm === register.password;
 
   const showRegisterEmailError =
-    registerEmailTouched && registerEmail.length > 0 && !isRegisterEmailValid;
+    register.emailTouched && register.email.length > 0 && !isRegisterEmailValid;
   const showRegisterPasswordError =
-    registerPasswordTouched && registerPassword.length > 0 && !isRegisterPasswordValid;
+    register.passwordTouched && register.password.length > 0 && !isRegisterPasswordValid;
   const showRegisterPasswordConfirmError =
-    registerPasswordConfirmTouched &&
-    registerPasswordConfirm.length > 0 &&
+    register.passwordConfirmTouched &&
+    register.passwordConfirm.length > 0 &&
     !isRegisterPasswordConfirmValid;
 
   const router = useRouter();
@@ -52,7 +66,7 @@ export default function Home() {
   function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setLoginPasswordTouched(true);
+    setLogin((prev) => ({ ...prev, passwordTouched: true }));
 
     if (!isLoginPasswordValid) {
       return;
@@ -64,18 +78,17 @@ export default function Home() {
   function handleRegister(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setRegisterEmailTouched(true);
-    setRegisterPasswordTouched(true);
-    setRegisterPasswordConfirmTouched(true);
+    setRegister((prev) => ({
+      ...prev,
+      emailTouched: true,
+      passwordTouched: true,
+      passwordConfirmTouched: true,
+    }));
 
     if (!isRegisterEmailValid || !isRegisterPasswordValid || !isRegisterPasswordConfirmValid) {
       return;
     }
 
-    router.push('/intern');
-  }
-
-  function developmentMode() {
     router.push('/intern');
   }
 
@@ -117,8 +130,8 @@ export default function Home() {
                     id="login-email"
                     name="email"
                     type="email"
-                    value={loginEmail}
-                    onChange={(event) => setLoginEmail(event.target.value)}
+                    value={login.email}
+                    onChange={(event) => setLogin((prev) => ({ ...prev, email: event.target.value }))}
                   />
                 </FieldContent>
               </Field>
@@ -130,9 +143,9 @@ export default function Home() {
                     id="login-password"
                     name="password"
                     type="password"
-                    value={loginPassword}
-                    onChange={(event) => setLoginPassword(event.target.value)}
-                    onBlur={() => setLoginPasswordTouched(true)}
+                    value={login.password}
+                    onChange={(event) => setLogin((prev) => ({ ...prev, password: event.target.value }))}
+                    onBlur={() => setLogin((prev) => ({ ...prev, passwordTouched: true }))}
                   />
                 </FieldContent>
                 {showLoginPasswordError && (
@@ -157,9 +170,9 @@ export default function Home() {
                     type="email"
                     id="register-email"
                     name="email"
-                    value={registerEmail}
-                    onChange={(event) => setRegisterEmail(event.target.value)}
-                    onBlur={() => setRegisterEmailTouched(true)}
+                    value={register.email}
+                    onChange={(event) => setRegister((prev) => ({ ...prev, email: event.target.value }))}
+                    onBlur={() => setRegister((prev) => ({ ...prev, emailTouched: true }))}
                   />
                 </FieldContent>
                 {showRegisterEmailError && <FieldError>Ungültige E-Mail-Adresse.</FieldError>}
@@ -172,9 +185,9 @@ export default function Home() {
                     type="password"
                     id="register-password"
                     name="password"
-                    value={registerPassword}
-                    onChange={(event) => setRegisterPassword(event.target.value)}
-                    onBlur={() => setRegisterPasswordTouched(true)}
+                    value={register.password}
+                    onChange={(event) => setRegister((prev) => ({ ...prev, password: event.target.value }))}
+                    onBlur={() => setRegister((prev) => ({ ...prev, passwordTouched: true }))}
                   />
                 </FieldContent>
                 {showRegisterPasswordError && (
@@ -191,9 +204,9 @@ export default function Home() {
                     type="password"
                     id="register-password-confirm"
                     name="password_confirm"
-                    value={registerPasswordConfirm}
-                    onChange={(event) => setRegisterPasswordConfirm(event.target.value)}
-                    onBlur={() => setRegisterPasswordConfirmTouched(true)}
+                    value={register.passwordConfirm}
+                    onChange={(event) => setRegister((prev) => ({ ...prev, passwordConfirm: event.target.value }))}
+                    onBlur={() => setRegister((prev) => ({ ...prev, passwordConfirmTouched: true }))}
                   />
                 </FieldContent>
                 {showRegisterPasswordConfirmError && (
@@ -205,7 +218,6 @@ export default function Home() {
           )}
         </CardContent>
       </Card>
-      <Button variant="destructive" onClick={developmentMode}>Dev</Button>
     </main>
   );
 }
