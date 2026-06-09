@@ -4,7 +4,6 @@ import {
   calcSemester,
   getDocumentListTitle,
   parseDateOnly,
-  toDateOnlyString,
 } from "./document-labels"
 
 describe("date-only helpers", () => {
@@ -15,27 +14,17 @@ describe("date-only helpers", () => {
     expect(date.getMonth()).toBe(5)
     expect(date.getDate()).toBe(6)
   })
-
-  it("formats a Date as YYYY-MM-DD", () => {
-    const date = new Date(2026, 5, 6)
-
-    expect(toDateOnlyString(date)).toBe("2026-06-06")
-  })
 })
 
 describe("calcSemester", () => {
   it("returns the summer semester for April through September", () => {
-    expect(calcSemester(new Date(2026, 3, 1))).toBe("SS26")
-    expect(calcSemester(new Date(2026, 8, 30))).toBe("SS26")
+    expect(calcSemester("2026-04-01")).toBe("SS26")
+    expect(calcSemester("2026-09-30")).toBe("SS26")
   })
 
   it("returns the winter semester for October through March", () => {
-    expect(calcSemester(new Date(2026, 9, 1))).toBe("WS26/27")
-    expect(calcSemester(new Date(2027, 2, 31))).toBe("WS26/27")
-  })
-
-  it("returns UNKNOWN for invalid dates", () => {
-    expect(calcSemester(new Date(Number.NaN))).toBe("UNKNOWN")
+    expect(calcSemester("2026-10-01")).toBe("WS26/27")
+    expect(calcSemester("2027-03-31")).toBe("WS26/27")
   })
 })
 
@@ -47,7 +36,7 @@ describe("getDocumentListTitle", () => {
         convent_number: 1,
         convent_type: "av",
         is_extraordinary: false,
-        version_date: new Date(2026, 5, 6),
+        version_date: "2026-06-06",
       })
     ).toBe("1. AV 06.06.2026")
   })
@@ -59,7 +48,7 @@ describe("getDocumentListTitle", () => {
         convent_number: 2,
         convent_type: "cc",
         is_extraordinary: true,
-        version_date: new Date(2026, 5, 6),
+        version_date: "2026-06-06",
       })
     ).toBe("2. aoCC 06.06.2026")
   })
@@ -71,7 +60,7 @@ describe("getDocumentListTitle", () => {
         convent_number: null,
         convent_type: null,
         is_extraordinary: null,
-        version_date: new Date(2026, 5, 6),
+        version_date: "2026-06-06",
       })
     ).toBe("06.06.2026")
   })
@@ -83,7 +72,7 @@ describe("getDocumentListTitle", () => {
         convent_number: null,
         convent_type: null,
         is_extraordinary: null,
-        version_date: new Date(2026, 5, 6),
+        version_date: "2026-06-06",
       })
     ).toBe("Satzung")
   })

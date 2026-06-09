@@ -25,27 +25,16 @@ export function getDocTypeLabel(docType: string): string {
   return labels[docType] ?? docType
 }
 
-export function calcSemester(date: Date): string {
-  if (Number.isNaN(date.getTime())) {
-    return "UNKNOWN"
-  }
-
-  const year = date.getFullYear()
-  const month = date.getMonth() + 1 //fängt bei 0 an zu zählen
+export function calcSemester(value: DateOnlyString): string {
+  const [yearStr, monthStr] = value.split("-")
+  const year = Number(yearStr)
+  const month = Number(monthStr)
   const yShort = year % 100
-  const formatTwoDigits = (value: number): string => String(value).padStart(2, "0") //verwandelt Zahl in einen String mit mindestens 2 digits
+  const fmt = (v: number): string => String(v).padStart(2, "0")
 
-  if (month >= 4 && month <= 9) {
-    return `SS${formatTwoDigits(yShort)}`
-  }
-
-  if (month <= 3) {
-    const prevYear = (year - 1) % 100
-    return `WS${formatTwoDigits(prevYear)}/${formatTwoDigits(yShort)}`
-  }
-
-  const nextYear = (year + 1) % 100
-  return `WS${formatTwoDigits(yShort)}/${formatTwoDigits(nextYear)}`
+  if (month >= 4 && month <= 9) return `SS${fmt(yShort)}`
+  if (month <= 3) return `WS${fmt((year - 1) % 100)}/${fmt(yShort)}`
+  return `WS${fmt(yShort)}/${fmt((year + 1) % 100)}`
 }
 
 export function parseDateOnly(value: string): Date {
@@ -53,13 +42,6 @@ export function parseDateOnly(value: string): Date {
   return new Date(year, month - 1, day)
 }
 
-export function toDateOnlyString(date: Date): DateOnlyString {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-
-  return `${year}-${month}-${day}` as DateOnlyString
-}
 
 function getConventTypeLabel(
   conventType: string | null,
@@ -80,12 +62,12 @@ function getConventTypeLabel(
   return isExtraordinary ? `ao${baseLabel}` : baseLabel
 }
 
-export function formatDate(date: Date): string {
+export function formatDate(value: DateOnlyString): string {
   return new Intl.DateTimeFormat("de-DE", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-  }).format(date)
+  }).format(parseDateOnly(value))
 }
 
 export function getDocumentListTitle(entry: {
@@ -93,7 +75,7 @@ export function getDocumentListTitle(entry: {
   convent_number: number | null
   convent_type: string | null
   is_extraordinary: boolean | null
-  version_date: Date
+  version_date: DateOnlyString
 }): string {
   if (entry.doc_type !== "protokoll") {
     return getDocTypeLabel(entry.doc_type)

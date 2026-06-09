@@ -2,10 +2,9 @@ import "server-only"
 
 import { unstable_cache } from "next/cache"
 
-import { calcSemester, parseDateOnly } from "@/lib/format/document-labels"
+import { calcSemester } from "@/lib/format/document-labels"
 import { db } from "@/lib/server/db"
 import {
-  type DetailedDocument,
   type DocumentFilters,
   type ListDocument,
   type SingleDocumentData,
@@ -64,20 +63,20 @@ export async function getFilteredDocuments(
 
   return result.rows.map((row) => ({
     ...row,
-    semester: calcSemester(parseDateOnly(row.version_date)),
+    semester: calcSemester(row.version_date),
   }))
 }
 
 // Detailansicht in SingleDocumentView
-export async function getDocumentById(id: number): Promise<DetailedDocument | null> {
-  const result = await db.query<DetailedDocument>(
+export async function getDocumentById(id: number): Promise<SingleDocumentData | null> {
+  const result = await db.query<SingleDocumentData>(
     `
     SELECT
       id,
       doc_type,
       convent_type,
-      version_date,
-      uploaded_at,
+      version_date::date::text AS version_date,
+      uploaded_at::date::text AS uploaded_at,
       archive_path,
       convent_number,
       is_extraordinary,
