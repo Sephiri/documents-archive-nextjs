@@ -2,7 +2,7 @@ import { type DateOnlyString } from "@/types/documents"
 
 export type ProtocolType = "av" | "ac" | "dac" | "cc"
 
-export const protocolTypeLabels: Record<ProtocolType, string> = { // Record Object nach dem Muster { key: value }
+export const protocolTypeLabels: Record<ProtocolType, string> = {
   av: "AV-Protokolle",
   ac: "AC-Protokolle",
   dac: "DaC-Protokolle",
@@ -11,6 +11,19 @@ export const protocolTypeLabels: Record<ProtocolType, string> = { // Record Obje
 
 export function isProtocolType(value: string): value is ProtocolType {
   return value in protocolTypeLabels
+}
+
+export type StatuteType = "satzung" | "vereinsordnung" | "beschlussbuch" | "fuxenfibel"
+
+export const statuteTypeLabels: Record<StatuteType, string> = {
+  satzung: "Satzung",
+  vereinsordnung: "Vereinsordnung (VO)",
+  beschlussbuch: "Beschlussbuch",
+  fuxenfibel: "Fuxenfibel",
+}
+
+export function isStatuteType(value: string): value is StatuteType {
+  return value in statuteTypeLabels
 }
 
 export function getDocTypeLabel(docType: string): string {
